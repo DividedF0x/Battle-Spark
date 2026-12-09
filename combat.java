@@ -40,9 +40,8 @@ public class combat {
                 } else if (userInput.equals("2")) {
                     IO.println("Entering the dungeon...");
                     //int coinCount = 0;
-                    while (playerVals.get("health") != 0) {
                         enemyEncounter();
-                    }
+                    
                     IO.println("Your health reached zero. Game Over.");
                     exit = true;
                     // run game method
@@ -107,7 +106,7 @@ public class combat {
 
             IO.println("The " + randomEnemy + "has " + enemy.get("health") + " health and " + enemy.get("attack")
                     + " attack.");
-            while (enemy.get("health") > 0) {
+            while (enemy.get("health") > 0 && playerVals.get("health") > 0) {
                 if (whoGoesFirst == 0) {
                     IO.println("You have an advantage over the enemy and go first!");
                     IO.println(
@@ -125,7 +124,8 @@ public class combat {
                                     + " damage!");
                                     playerVals.put("health", playerVals.get("health") - enemyDamage);
 
-                } else if (whoGoesFirst == 1) {
+                
+                                } else if (whoGoesFirst == 1) {
                     IO.println("The enemy has advantage and goes first!");
                     IO.println(
                             "The enemy attacks and deals "
@@ -140,6 +140,9 @@ public class combat {
                                     + " damage!");
                                     enemy.put("health", enemy.get("health") - playerDamage);
 
+                }
+                else {
+                    throw new IllegalArgumentException("The variable 'whoGoesFirst' must have a value of either 0 or 1.");
                 }
             }
         }
