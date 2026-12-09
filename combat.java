@@ -20,11 +20,13 @@ public class combat {
         while (exit == false) {
 
             String userInput = IO.readln().toString();
-            showMenu();
+
             IO.println(
                     "As you step into the dungeon, you feel a sense of forboding wrapping around you. Will you manage to escape, or will you be lost to the cavernous labyrinth forever...");
+            showMenu();
 
             while (userInput != null) {
+              userInput = IO.readln();
                 if (userInput.equals("1")) {
                     IO.println("Battle Spark is a text-based RPG that is played on a Command Line Interface (CLI).");
                     IO.println(
@@ -37,9 +39,9 @@ public class combat {
 
                 } else if (userInput.equals("2")) {
                     IO.println("Entering the dungeon...");
-                    int coinCount = 0;
+                    //int coinCount = 0;
                     while (playerVals.get("health") != 0) {
-
+                        enemyEncounter();
                     }
                     IO.println("Your health reached zero. Game Over.");
                     exit = true;
@@ -49,6 +51,7 @@ public class combat {
                 } else if (userInput.equals("4")) {
                     IO.println("Thanks for playing!");
                     exit = true;
+
                 }
             }
 
@@ -82,7 +85,7 @@ public class combat {
     public static void showMenu() {
 
         IO.println("Welcome to Battle Spark, a simple CLI RPG. Please view the menu below for commands.");
-        IO.println("1: Instructions\n2: Play Game\n3: Exit");
+        IO.println("1: Instructions\n2: Play Game\n3: Shop\n4: Exit");
     }
 
     public static void runGame() {
@@ -90,14 +93,65 @@ public class combat {
     }
 
     public static void enemyEncounter() {
-        String[] enemyTypes = {"bat", "goblin", "orc", "kobold", "spider", "slime", "undead"};
+        String[] enemyTypes = { "bat", "goblin", "orc", "kobold", "spider", "slime", "undead" };
         Random random = new Random();
-        int index = random.nextInt(enemyTypes.length)
-        IO.println("A wild " + enemyTypes[index] + " appeared! Ready your weapon!");
-        if (playerVals.get("level") <= 5)
-        {
-            HashMap<String, Integer> enemy = createEnemy(20, 40, 10, 15, null, null, null, null);
-            IO.println("The enemy has " + enemy.get("health") + " health and " + enemy.get("attack") + " attack.");
+        int index = random.nextInt(enemyTypes.length);
+        String randomEnemy = enemyTypes[index];
+        int whoGoesFirst = random.nextInt(2);
+        int playerDamage = playerVals.get("attack") * (1 + playerVals.get("strength"));
+
+        IO.println("A wild " + randomEnemy + " appeared! Ready your weapon!");
+        if (playerVals.get("level") <= 5) {
+            HashMap<String, Integer> enemy = createEnemy(20, 40, 10, 15, 0, 0, 0, 0);
+            int enemyDamage = enemy.get("attack") * (1 + enemy.get("strength"));
+
+            IO.println("The " + randomEnemy + "has " + enemy.get("health") + " health and " + enemy.get("attack")
+                    + " attack.");
+            while (enemy.get("health") > 0) {
+                if (whoGoesFirst == 0) {
+                    IO.println("You have an advantage over the enemy and go first!");
+                    IO.println(
+
+                            "You attack and deal "
+                                    + ((enemy.get("health") * (1 + enemy.get("defense")))
+                                            - (playerVals.get("attack") * (1 + playerVals.get("strength"))))
+                                    + " damage!");
+                                    enemy.put("health", enemy.get("health") - playerDamage);
+
+                    IO.println(
+                            "The enemy attacks and deals "
+                                    + ((playerVals.get("health") * (1 + playerVals.get("defense")))
+                                            - (enemy.get("attack") * (1 + enemy.get("strength"))))
+                                    + " damage!");
+                                    playerVals.put("health", playerVals.get("health") - enemyDamage);
+
+                } else if (whoGoesFirst == 1) {
+                    IO.println("The enemy has advantage and goes first!");
+                    IO.println(
+                            "The enemy attacks and deals "
+                                    + ((playerVals.get("health") * (1 + playerVals.get("defense")))
+                                            - (enemy.get("attack") * (1 + enemy.get("strength"))))
+                                    + " damage!");
+                                    playerVals.put("health", playerVals.get("health") - enemyDamage);
+                    IO.println(
+                            "You attack and deal "
+                                    + ((enemy.get("health") * (1 + enemy.get("defense")))
+                                            - (playerVals.get("attack") * (1 + playerVals.get("strength"))))
+                                    + " damage!");
+                                    enemy.put("health", enemy.get("health") - playerDamage);
+
+                }
+            }
+        }
+    }
+
+    public static void whoGoesFirst(String firstAttacker) {
+        if (firstAttacker.equalsIgnoreCase("player")) {
+
+        } else if (firstAttacker.equalsIgnoreCase("enemy")) {
+
+        } else {
+            throw new IllegalArgumentException("Method parameter must be either 'player' or 'enemy'. ");
         }
     }
 }
