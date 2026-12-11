@@ -2,15 +2,22 @@ import java.util.HashMap;
 import java.util.Random;
 import java.lang.Thread;
 
+/* Issues
+- enemy health will be negative when killed
+- menu input 4 doesn't work
+- sparks earned will always be 10
+ */
+
 public class combat {
 
-    public static HashMap<String, Integer> playerVals = new HashMap<String, Integer>();
+    public static HashMap<String, Integer> player = new HashMap<String, Integer>();
     static {
-        playerVals.put("health", 50);
-        playerVals.put("defense", 0);
-        playerVals.put("attack", 10);
-        playerVals.put("strength", 0);
-        playerVals.put("level", 1);
+        player.put("health", 50);
+        player.put("defense", 0);
+        player.put("attack", 10);
+        player.put("strength", 0);
+        player.put("level", 1);
+        player.put("sparks", 0);
     }
 
     public static void main(String[] args) {
@@ -18,12 +25,13 @@ public class combat {
 
         // base player stats
 
-        while (exit == false) {
+        while (!exit) {
 
             String userInput = IO.readln().toString();
 
             IO.println(
                     "As you step into the dungeon, you feel a sense of forboding wrapping around you. Will you manage to escape, or will you be lost to the cavernous labyrinth forever...");
+            IO.println("Welcome to Battle Spark, a simple CLI RPG. Please view the menu below for commands.");
             showMenu();
 
             while (userInput != null) {
@@ -31,17 +39,16 @@ public class combat {
                 if (userInput.equals("1")) {
 
                     showInstructions();
-                    IO.println("1: Instructions\n2: Play Game\n3: Enter shop\n4: Exit");
+                    showMenu();
 
                 } else if (userInput.equals("2")) {
                     IO.println("Entering the dungeon...");
-                    // int coinCount = 0;
                     try {
                         enemyEncounter();
                     } catch (InterruptedException e) {
                         IO.println(e);
                     }
-                    if (playerVals.get("health") <= 0) {
+                    if (player.get("health") <= 0) {
                         IO.println("Your health reached zero. Game Over.");
                         exit = true;
                     }
@@ -49,9 +56,33 @@ public class combat {
                 } else if (userInput.equals("3")) {
                     // run shop method
                 } else if (userInput.equals("4")) {
+                    boolean inventoryExit = false;
+                    try {
+                        IO.println(
+                                "1: Open inventory (unequipped gear and items)\n" +
+                                        "2: View your stats (Equipped gear and stats)\n" +
+                                        "3: Return to main menu");
+                        while (!inventoryExit) {
+                            userInput = IO.readln();
+                            if (userInput.equals("1")) {
+                                // inventory method
+                            } else if (userInput.equals("2")) {
+                                // equipped gear hashmap
+                                for (String i : player.keySet()) {
+                                    IO.println(i + ": " + player.get(i));
+                                }
+                            } else if (userInput.equals("3")) {
+                                showMenu();
+                                inventoryExit = true;
+                            }
+                        }
+                    } catch (IllegalArgumentException e) {
+                        IO.println(e.getMessage());
+                    }
+
+                } else if (userInput.equals("5")) {
                     IO.println("Thanks for playing!");
                     exit = true;
-
                 }
             }
 
@@ -106,8 +137,7 @@ public class combat {
 
     public static void showMenu() {
 
-        IO.println("Welcome to Battle Spark, a simple CLI RPG. Please view the menu below for commands.");
-        IO.println("1: Instructions\n2: Play Game\n3: Shop\n4: Exit");
+        IO.println("1: Instructions\n2: Play Game\n3: Enter shop\n4: See stats\n5: Exit");
     }
 
     public static void showInstructions() {
@@ -120,8 +150,22 @@ public class combat {
                 "Do you think you have what it takes? Venture forth and prove yourself a worthy adventurer!");
     }
 
-    public static void runGame() {
+    public static void enemyAttack(HashMap<String, Integer> enemy) {
+        int enemyDamage = enemy.get("attack") * (1 + enemy.get("strength"));
+        int damageTaken = (enemyDamage * (1 + enemy.get("strength") / 100)) * (1 - player.get("defense") / 100);
+        IO.println("The enemy attacks and deals " + damageTaken + " damage!");
+        player.put("health", player.get("health") - damageTaken);
+        IO.println("Your health is " + player.get("health") + ".");
 
+    }
+
+    public static void playerAttack(HashMap<String, Integer> player, HashMap<String, Integer> enemy) {
+        int playerDamage = player.get("attack") * (1 + player.get("strength"));
+        int damageDealt = (playerDamage * (1 + player.get("strength") / 100))
+                * (1 - enemy.get("defense") / 100);
+        IO.println("You attack and deal " + damageDealt + " damage!");
+        enemy.put("health", Math.max(0, enemy.get("health")) - damageDealt);
+        IO.println("The enemies health is " + enemy.get("health") + ".");
     }
 
     public static int calculateSparksEarned(int playerLevel) {
@@ -152,32 +196,10 @@ public class combat {
         int index = random.nextInt(enemyTypes.length);
         String randomEnemy = enemyTypes[index];
         int whoGoesFirst = random.nextInt(2);
-        int playerDamage = playerVals.get("attack") * (1 + playerVals.get("strength"));
-
-        HashMap<String, Integer> enemy = determineEnemyStats(playerVals.get("level"));
-        int sparksEarned = calculateSparksEarned(playerVals.get("level"));
+        HashMap<String, Integer> enemy = determineEnemyStats(player.get("level"));
+        int sparksEarned = calculateSparksEarned(player.get("level"));
 
         IO.println("A wild " + randomEnemy + " appeared! Ready your weapon!");
-
-        int enemyDamage = enemy.get("attack") * (1 + enemy.get("strength"));
-
-        int damageDealt = (playerDamage * (1 + playerVals.get("strength") / 100))
-                * (1 - enemy.get("defense") / 100);
-        int damageTaken = (enemyDamage * (1 + enemy.get("strength") / 100)) * (1 - playerVals.get("defense") / 100);
-
-        if (damageDealt < 0) {
-            damageDealt = 0;
-        }
-        if (damageTaken < 0) {
-            damageTaken = 0;
-        }
-        if (playerVals.get("health") < 0) {
-            playerVals.put("health", 0);
-        }
-        if (enemy.get("health") < 0) {
-            enemy.put("health", 0);
-        }
-
         IO.println("The " + randomEnemy + " has " + enemy.get("health") + " health and " + enemy.get("attack")
                 + " attack.");
 
@@ -189,43 +211,32 @@ public class combat {
             throw new IllegalArgumentException(
                     "The variable 'whoGoesFirst' must have a value of either 0 or 1.");
         }
-        while (enemy.get("health") > 0 && playerVals.get("health") > 0) {
+        while (enemy.get("health") > 0 && player.get("health") > 0) {
             if (whoGoesFirst == 0) {
-
-                IO.println("You attack and deal " + damageDealt + " damage!");
-                enemy.put("health", enemy.get("health") - damageDealt);
-                IO.println("The enemies health is " + enemy.get("health") + ".");
-
+                playerAttack(player, enemy);
                 Thread.sleep(200);
-
-                IO.println("The enemy attacks and deals " + damageTaken + " damage!");
-                playerVals.put("health", playerVals.get("health") - damageTaken);
-                IO.println("Your health is " + playerVals.get("health") + ".");
-
+                if (enemy.get("health") > 0) {
+                    enemyAttack(enemy);
+                }
                 Thread.sleep(200);
-
             } else if (whoGoesFirst == 1) {
 
-                IO.println("The enemy attacks and deals " + damageTaken + " damage!");
-                playerVals.put("health", playerVals.get("health") - damageTaken);
-                IO.println("Your health is " + playerVals.get("health") + ".");
-
+                enemyAttack(enemy);
                 Thread.sleep(200);
-
-                IO.println("You attack and deal " + damageDealt + " damage!");
-                enemy.put("health", enemy.get("health") - damageDealt);
-                IO.println("The enemies health is " + enemy.get("health") + ".");
-
+                if (player.get("health") > 0) {
+                    playerAttack(player, enemy);
+                }
                 Thread.sleep(200);
-
             } else {
                 throw new IllegalArgumentException(
                         "The variable 'whoGoesFirst' must have a value of either 0 or 1.");
             }
-        }
-        if (enemy.get("health") <= 0) {
-            IO.println("The " + randomEnemy + " has been slain! You feel its life force flow into you and gain "
-                    + sparksEarned + " sparks.");
+
+            if (enemy.get("health") <= 0) {
+                IO.println("The " + randomEnemy + " has been slain! You feel its life force flow into you and gain "
+                        + sparksEarned + " sparks.");
+                player.put("sparks", player.get("sparks") + sparksEarned);
+            }
         }
     }
 }
