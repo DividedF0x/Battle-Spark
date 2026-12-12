@@ -4,11 +4,30 @@ import java.lang.Thread;
 
 /* Issues
 - enemy health will be negative when killed
-- menu input 4 doesn't work
-- sparks earned will always be 10
  */
 
-public class combat {
+/*
+Gear Ideas
+Weapons:
+- basic sword (starter)
+- steel sword (5)
+- titanium sword (10)
+- spark alloy sword (15)
+
+Armour:
+- basic armour (starter)
+- leather armour (5)
+- titanium armour (10)
+- spark alloy armour (15)
+
+Health pots:
+- small (starter)
+- medium (5)
+- large (10)
+- gigantic (15)
+*/
+
+public class Combat {
 
     public static HashMap<String, Integer> player = new HashMap<String, Integer>();
     static {
@@ -90,42 +109,16 @@ public class combat {
 
     }
 
-    public static HashMap<String, Integer> createEnemy(
-            int minHealth, int maxHealth,
-            int minAttack, int maxAttack,
-            Integer minDefense, Integer maxDefense,
-            Integer minStrength, Integer maxStrength) {
-        Random random = new Random();
-
-        HashMap<String, Integer> enemyVals = new HashMap<String, Integer>();
-
-        enemyVals.put("health", random.nextInt(maxHealth - minHealth + 1) + minHealth);
-        enemyVals.put("attack", random.nextInt(maxAttack - minAttack + 1) + minAttack);
-
-        if (minDefense != null && maxDefense != null) {
-            enemyVals.put("defense", random.nextInt(maxDefense - minDefense + 1) + minDefense);
-        }
-
-        if (minStrength != null && maxStrength != null) {
-            enemyVals.put("strength", random.nextInt(maxStrength - minStrength + 1) + minStrength);
-        }
-
-        return enemyVals;
-    }
-
-    public static HashMap<String, Integer> determineEnemyStats(int playerLevel) {
+    public static Enemy determineEnemyStats(int playerLevel) {
         try {
             if (playerLevel <= 5) {
-                HashMap<String, Integer> enemy = createEnemy(20, 40, 5, 10, 0, 0, 0, 0);
-                return enemy;
+                return new Enemy(20, 40, 5, 10, 0, 0, 0, 0);
             } else if (playerLevel <= 10) {
-                HashMap<String, Integer> enemy = createEnemy(40, 60, 10, 15, 0, 10, 0, 10);
-                return enemy;
+                return new Enemy(40, 60, 10, 15, 0, 10, 0, 10);
             } else if (playerLevel <= 15) {
-                HashMap<String, Integer> enemy = createEnemy(40, 60, 15, 20, 5, 15, 5, 15);
-                return enemy;
+                return new Enemy(40, 60, 15, 20, 5, 15, 5, 15);
             } else if (playerLevel <= 20) {
-                HashMap<String, Integer> enemy = createEnemy(60, 80, 20, 25, 10, 20, 10, 20);
+                return new Enemy(60, 80, 20, 25, 10, 20, 10, 20);
             }
 
         } catch (IllegalArgumentException e) {
@@ -150,22 +143,22 @@ public class combat {
                 "Do you think you have what it takes? Venture forth and prove yourself a worthy adventurer!");
     }
 
-    public static void enemyAttack(HashMap<String, Integer> enemy) {
-        int enemyDamage = enemy.get("attack") * (1 + enemy.get("strength"));
-        int damageTaken = (enemyDamage * (1 + enemy.get("strength") / 100)) * (1 - player.get("defense") / 100);
+    public static void enemyAttack(Enemy enemy) {
+        int enemyDamage = enemy.getAttack() * (1 + enemy.getStrength());
+        int damageTaken = (enemyDamage * (1 + enemy.getStrength() / 100)) * (1 - player.get("defense") / 100);
         IO.println("The enemy attacks and deals " + damageTaken + " damage!");
         player.put("health", player.get("health") - damageTaken);
         IO.println("Your health is " + player.get("health") + ".");
 
     }
 
-    public static void playerAttack(HashMap<String, Integer> player, HashMap<String, Integer> enemy) {
+    public static void playerAttack(HashMap<String, Integer> player, Enemy enemy) {
         int playerDamage = player.get("attack") * (1 + player.get("strength"));
         int damageDealt = (playerDamage * (1 + player.get("strength") / 100))
-                * (1 - enemy.get("defense") / 100);
+                * (1 - enemy.getDefense() / 100);
         IO.println("You attack and deal " + damageDealt + " damage!");
-        enemy.put("health", Math.max(0, enemy.get("health")) - damageDealt);
-        IO.println("The enemies health is " + enemy.get("health") + ".");
+        enemy.setHealth(Math.max(0, enemy.getHealth()) - damageDealt);
+        IO.println("The enemies health is " + enemy.getHealth() + ".");
     }
 
     public static int calculateSparksEarned(int playerLevel) {
@@ -196,11 +189,13 @@ public class combat {
         int index = random.nextInt(enemyTypes.length);
         String randomEnemy = enemyTypes[index];
         int whoGoesFirst = random.nextInt(2);
-        HashMap<String, Integer> enemy = determineEnemyStats(player.get("level"));
+        Enemy enemy = determineEnemyStats(player.get("level"));
+        int enemyHealth = enemy.getHealth();
+        int enemyAttack = enemy.getAttack();
         int sparksEarned = calculateSparksEarned(player.get("level"));
 
         IO.println("A wild " + randomEnemy + " appeared! Ready your weapon!");
-        IO.println("The " + randomEnemy + " has " + enemy.get("health") + " health and " + enemy.get("attack")
+        IO.println("The " + randomEnemy + " has " + enemyHealth + " health and " + enemyAttack
                 + " attack.");
 
         if (whoGoesFirst == 0) {
@@ -211,12 +206,15 @@ public class combat {
             throw new IllegalArgumentException(
                     "The variable 'whoGoesFirst' must have a value of either 0 or 1.");
         }
-        while (enemy.get("health") > 0 && player.get("health") > 0) {
+        while (enemyHealth > 0 && player.get("health") > 0) {
             if (whoGoesFirst == 0) {
                 playerAttack(player, enemy);
                 Thread.sleep(200);
-                if (enemy.get("health") > 0) {
+                if (enemyHealth > 0) {
                     enemyAttack(enemy);
+                    if (enemyHealth < 0) {
+                        enemy.setHealth(0);
+                    }
                 }
                 Thread.sleep(200);
             } else if (whoGoesFirst == 1) {
@@ -232,7 +230,7 @@ public class combat {
                         "The variable 'whoGoesFirst' must have a value of either 0 or 1.");
             }
 
-            if (enemy.get("health") <= 0) {
+            if (enemy.getHealth() <= 0) {
                 IO.println("The " + randomEnemy + " has been slain! You feel its life force flow into you and gain "
                         + sparksEarned + " sparks.");
                 player.put("sparks", player.get("sparks") + sparksEarned);
