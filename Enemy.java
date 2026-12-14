@@ -5,7 +5,7 @@ public class Enemy {
     private int attack;
     private int defense;
     private int strength;
-    private String enemyType;
+    //private String enemyType;
 
     private final Random random = new Random();
 

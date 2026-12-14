@@ -3,8 +3,7 @@ import java.util.Random;
 import java.lang.Thread;
 
 /* Issues
-- enemy health will be negative when killed
- */
+
 
 /*
 Gear Ideas
@@ -49,7 +48,8 @@ public class Combat {
             String userInput = IO.readln().toString();
 
             IO.println(
-                    "As you step into the dungeon, you feel a sense of forboding wrapping around you. Will you manage to escape, or will you be lost to the cavernous labyrinth forever...");
+                    "As you step into the dungeon, you feel a sense of forboding wrapping around you. " + 
+                    "Will you manage to escape, or will you be lost to the cavernous labyrinth forever...");
             IO.println("Welcome to Battle Spark, a simple CLI RPG. Please view the menu below for commands.");
             showMenu();
 
@@ -68,7 +68,6 @@ public class Combat {
                         IO.println(e);
                     }
                     if (player.get("health") <= 0) {
-                        IO.println("Your health reached zero. Game Over.");
                         exit = true;
                     }
                     // run game method
@@ -190,12 +189,10 @@ public class Combat {
         String randomEnemy = enemyTypes[index];
         int whoGoesFirst = random.nextInt(2);
         Enemy enemy = determineEnemyStats(player.get("level"));
-        int enemyHealth = enemy.getHealth();
-        int enemyAttack = enemy.getAttack();
         int sparksEarned = calculateSparksEarned(player.get("level"));
 
         IO.println("A wild " + randomEnemy + " appeared! Ready your weapon!");
-        IO.println("The " + randomEnemy + " has " + enemyHealth + " health and " + enemyAttack
+        IO.println("The " + randomEnemy + " has " + enemy.getHealth() + " health and " + enemy.getAttack()
                 + " attack.");
 
         if (whoGoesFirst == 0) {
@@ -206,21 +203,24 @@ public class Combat {
             throw new IllegalArgumentException(
                     "The variable 'whoGoesFirst' must have a value of either 0 or 1.");
         }
-        while (enemyHealth > 0 && player.get("health") > 0) {
+        while (enemy.getHealth() > 0 && player.get("health") > 0) {
             if (whoGoesFirst == 0) {
                 playerAttack(player, enemy);
                 Thread.sleep(200);
-                if (enemyHealth > 0) {
-                    enemyAttack(enemy);
-                    if (enemyHealth < 0) {
-                        enemy.setHealth(0);
-                    }
-                }
-                Thread.sleep(200);
-            } else if (whoGoesFirst == 1) {
 
+                if (enemy.getHealth() <= 0) {
+                    IO.println("The " + randomEnemy + " has been slain! You feel its life force flow into you and gain "
+                            + sparksEarned + " sparks.");
+                    player.put("sparks", player.get("sparks") + sparksEarned);
+                    break;
+                }
                 enemyAttack(enemy);
                 Thread.sleep(200);
+
+            } else if (whoGoesFirst == 1) {
+                enemyAttack(enemy);
+                Thread.sleep(200);
+
                 if (player.get("health") > 0) {
                     playerAttack(player, enemy);
                 }
@@ -229,11 +229,9 @@ public class Combat {
                 throw new IllegalArgumentException(
                         "The variable 'whoGoesFirst' must have a value of either 0 or 1.");
             }
-
-            if (enemy.getHealth() <= 0) {
-                IO.println("The " + randomEnemy + " has been slain! You feel its life force flow into you and gain "
-                        + sparksEarned + " sparks.");
-                player.put("sparks", player.get("sparks") + sparksEarned);
+            if (player.get("health") <= 0) {
+                IO.println("Your health reached zero! Game over.");
+                break;
             }
         }
     }

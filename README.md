@@ -11,7 +11,7 @@ Battle Spark is a simple CLI battler. You enter a dungeon and your goal is to re
 Will be added later
 
 # Known bugs
-- enemy health will be in the negative once defeated
+- None right now! Please let me know if you find a bug.
 
 # AI usage disclosure
 AI was used for debugging and helping me understand certain Java concepts. This is my first time working in Java and my first big project so I needed some extra help. No code was written by AI and all of my ideas are my own.

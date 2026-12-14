@@ -4,7 +4,13 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-    
+        {
+            "type": "java",
+            "name": "Combat",
+            "request": "launch",
+            "mainClass": "Combat",
+            "projectName": "Battle Spark_7d6564e8"
+        },
         {
             "type": "java",
             "name": "Current File",
