@@ -1,18 +1,27 @@
-public class Player {
-    int health;
-    int defense;
-    int attack;
-    int strength;
-    int level;
-    int sparks;
+import java.util.HashMap;
 
-    public Player(int health, int defense, int attack, int strength, int level, int sparks) {
+public class Player {
+    private int health;
+    private int defense;
+    private int attack;
+    private int strength;
+    private int level;
+    private int sparks;
+    private HashMap<String, Item> equipment = new HashMap<>();
+    private Inventory inventory = new Inventory();
+
+    public Player(int health, int defense,
+            int attack, int strength,
+            int level, int sparks,
+            HashMap<String, Item> equipment) {
         this.health = health;
         this.defense = defense;
         this.attack = attack;
         this.strength = strength;
         this.level = level;
         this.sparks = sparks;
+        this.equipment = equipment;
+
     }
 
     public int getHealth() {
@@ -37,6 +46,14 @@ public class Player {
 
     public int getSparks() {
         return sparks;
+    }
+
+    public HashMap<String, Item> getEquipment() {
+        return equipment;
+    }
+
+    public Inventory getInventory() {
+        return inventory;
     }
 
     public void setHealth(int health) {
@@ -65,5 +82,17 @@ public class Player {
 
     public void setSparks(int sparks) {
         this.sparks = sparks;
+    }
+
+    public void setEquipment(HashMap<String, Item> equipment) {
+        this.equipment = equipment;
+    }
+
+    public void equipItem(String slot, Item item) {
+        equipment.put(slot, item);
+    }
+
+    public void unequipItem(String slot) {
+        equipment.remove(slot);
     }
 }
