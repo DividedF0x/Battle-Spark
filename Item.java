@@ -1,18 +1,18 @@
 public class Item {
     protected String name;
     protected String description;
-    protected String type;
     protected int price;
+    protected String type;
 
     public Item() {
 
     }
 
-    public Item(String name, String description, String type, int price) {
+    public Item(String name, String description, int price, String type) {
         this.name = name;
         this.description = description;
-        this.type = type;
         this.price = price;
+        this.type = type;
     }
 
     public String getName() {
@@ -23,11 +23,11 @@ public class Item {
         return description;
     }
 
-    public String getType() {
-        return type;
-    }
-
     public int getPrice() {
         return price;
+    }
+
+    public String getType() {
+        return type;
     }
 }

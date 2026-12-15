@@ -1,4 +1,3 @@
-import java.util.ArrayList;
 import java.util.Random;
 import java.lang.Thread;
 
@@ -28,7 +27,7 @@ Health pots:
 
 public class Combat {
     // base player stats
-    public static Player player = new Player(50, 0, 10, 0, 1, 0, null);
+    public static Player player = new Player(50, 0, 10, 0, 20, 0, null);
     public static Shop shop = new Shop();
 
     public static void main(String[] args) {
@@ -62,6 +61,7 @@ public class Combat {
                     // run game method
                 } else if (userInput.equals("3")) {
                     // run shop method
+                    displayShop();
                 } else if (userInput.equals("4")) {
                     boolean inventoryExit = false;
 
@@ -72,9 +72,9 @@ public class Combat {
                     while (!inventoryExit) {
                         userInput = IO.readln();
                         if (userInput.equals("1")) {
-                            // inventory method
+                            IO.println(player.getInventory());
                         } else if (userInput.equals("2")) {
-                            // equipped gear hashmap
+                            IO.println(player.getEquipment());
                         } else if (userInput.equals("3")) {
                             showMenu();
                             inventoryExit = true;
@@ -130,22 +130,25 @@ public class Combat {
     }
 
     public static void enemyAttack(Enemy enemy) {
-        int enemyDamage = enemy.getAttack() * (1 + enemy.getStrength());
-        int damageTaken = (enemyDamage * (1 + enemy.getStrength() / 100)) * (1 - player.getDefense() / 100);
+        double enemyDamage = enemy.getAttack() * (1 + enemy.getStrength() / 100);
+        double damageTaken = (enemyDamage * (1 + enemy.getStrength() / 100))
+                * (1 - player.getDefense() / 100);
+        int totalDamage = (int) Math.round(damageTaken);
 
-        IO.println("The enemy attacks and deals " + damageTaken + " damage!");
-        player.setHealth(player.getHealth() - damageTaken);
+        IO.println("The enemy attacks and deals " + totalDamage + " damage!");
+        player.setHealth(player.getHealth() - totalDamage);
         IO.println("Your health is " + player.getHealth() + ".");
 
     }
 
     public static void playerAttack(Player player, Enemy enemy) {
-        int playerDamage = player.getAttack() * (1 + player.getStrength());
-        int damageDealt = (playerDamage * (1 + player.getStrength() / 100))
+        double playerDamage = player.getAttack() * (1 + player.getStrength() / 100);
+        double damageDealt = (playerDamage * (1 + player.getStrength() / 100))
                 * (1 - enemy.getDefense() / 100);
+        int totalDamage = (int) Math.round(damageDealt);
 
-        IO.println("You attack and deal " + damageDealt + " damage!");
-        enemy.setHealth(Math.max(0, enemy.getHealth()) - damageDealt);
+        IO.println("You attack and deal " + totalDamage + " damage!");
+        enemy.setHealth(Math.max(0, enemy.getHealth()) - totalDamage);
         IO.println("The enemies health is " + enemy.getHealth() + ".");
     }
 
@@ -247,12 +250,46 @@ public class Combat {
          * - description
          */
         String userInput = IO.readln();
-        ArrayList<Weapon> weaponList = new ArrayList<>();
-        ArrayList<Armour> armourList = new ArrayList<>();
-        ArrayList<Item> itemList = new ArrayList<>();
 
-        IO.println("As you enter the shop, a kobold stares at you, and back to the goods laying on the table." +
-                "Its clear that these are whats left of previous adventurers. A sign says: 'Will trade items for sparks'.");
+        Weapon basicSword = new Weapon("Basic Sword", "A beaten up piece of junk. Still better than nothing." +
+                "\n+5 att and +5 str.", 50, 5, 5);
+        Weapon steelSword = new Weapon("Steel Sword", "This sword has lost its luster, but it works just fine." +
+                "\n+10 att and +10 str.", 100, 10, 10);
+        Weapon titaniumSword = new Weapon("Titanium Sword",
+                "A shiny sword with a blade that can cut through anything." +
+                        "\n+15 att and +15 str.",
+                150, 15, 15);
+        Weapon sparkAlloySword = new Weapon("Spark Alloy Sword",
+                "This weapon glistens with lost souls and holds immense power." +
+                        "\n+20 att and +20 str.",
+                200, 20, 20);
+
+        Armour basicArmour = new Armour("Basic Armour", "A rusted chestplate. Still better than nothing." +
+                "+20 hp and +5 def.", 50, 20, 5);
+        Armour leatherArmour = new Armour("Leather Armour",
+                "The leather has seen better days, but it works just fine." +
+                        "\n+40 hp and +10 def.",
+                100, 40, 10);
+        Armour titaniumArmour = new Armour("Titanium Armour",
+                "A shining beauty that can tank even the hardest of hits." +
+                        "\n+60 hp and +15 def.",
+                150, 60, 15);
+        Armour sparkAlloyArmour = new Armour("Spark Alloy Armour",
+                "This armour glistens with lost souls and holds immense power." +
+                        "\n+80 hp and +20 def.",
+                200, 80, 20);
+
+        Item smallHealth = new HealthPot("Small Health Potion", "A small vial filled with red liquid." +
+                "\nRestores 20 hp.", 20, 20);
+        Item medHealth = new HealthPot("Medium Health Potion", "A small bottle filled with red liquid." +
+                "\nRestores 30 hp.", 30, 30);
+        Item largeHealth = new HealthPot("Medium Health Potion", "A large bottle filled with red liquid." +
+                "\nRestores 50 hp.", 50, 50);
+        Item giantHealth = new HealthPot("Giant Health Potion", "A giant bottle filled with red liquid." +
+                "\nRestores 70 hp.", 60, 70);
+
+        IO.println("As you enter the shop, a kobold stares at you, and back to the goods laying on the table. " +
+                "\nIts clear that these are whats left of previous adventurers. A sign says: 'Will trade items for sparks'.");
         IO.println(
                 "\n1: Open level up menu\n2: View weapons for sale\n3: View armour for sale\n4: View items for sale");
         IO.println("Current sparks: " + player.getSparks() + " sparks");
@@ -260,11 +297,43 @@ public class Combat {
         if (userInput.equals("1")) {
 
         } else if (userInput.equals("2")) {
+            shop.addItem(basicSword);
+            if (player.getLevel() <= 5) {
+                shop.addItem(steelSword);
+            }
+            if (player.getLevel() <= 10) {
+                shop.addItem(titaniumSword);
+            }
+            if (player.getLevel() <= 15) {
+                shop.addItem(sparkAlloySword);
+            }
+            IO.println("weapon");
 
         } else if (userInput.equals("3")) {
+            shop.addItem(basicArmour);
+            if (player.getLevel() <= 5) {
+                shop.addItem(leatherArmour);
+            }
+            if (player.getLevel() <= 10) {
+                shop.addItem(titaniumArmour);
+            }
+            if (player.getLevel() <= 15) {
+                shop.addItem(sparkAlloyArmour);
+            }
+            IO.println(shop.getItems("armour"));
 
         } else if (userInput.equals("4")) {
-
+            shop.addItem(smallHealth);
+            if (player.getLevel() <= 5) {
+                shop.addItem(medHealth);
+            }
+            if (player.getLevel() <= 10) {
+                shop.addItem(largeHealth);
+            }
+            if (player.getLevel() <= 15) {
+                shop.addItem(giantHealth);
+            }
+            IO.println(shop.getItems("potion"));
         } else {
             IO.println("Invalid Input. Try again.");
         }
