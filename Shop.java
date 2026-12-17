@@ -10,7 +10,7 @@ public class Shop {
     public ArrayList<Item> getItems() {
         return items;
     }
-    
+
     public ArrayList<Item> getItems(String type) {
         ArrayList<Item> filteredItems = new ArrayList<>();
 
@@ -25,8 +25,7 @@ public class Shop {
     public void addItem(Item item) {
         if (item instanceof HealthPot || !hasItem(item.getName())) {
             items.add(item);
-        }
-        else {
+        } else {
             IO.println("Item is already in the shop!");
         }
     }
@@ -46,8 +45,12 @@ public class Shop {
 
         player.setSparks(player.getSparks() - item.getPrice());
         player.getInventory().addItem(item);
-        items.remove(item);
 
+        if (!(item instanceof HealthPot)) {
+            items.remove(item);
+        }
+        
+        IO.println("Successfully purchased " + item.getName() + ".");
         return true;
     }
 
@@ -59,4 +62,5 @@ public class Shop {
         }
         return false;
     }
+
 }

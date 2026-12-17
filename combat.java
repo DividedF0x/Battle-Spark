@@ -1,28 +1,10 @@
+import java.util.ArrayList;
 import java.util.Random;
 import java.lang.Thread;
 
 /* Issues
-
-
-/*
-Gear Ideas
-Weapons:
-- basic sword (starter)
-- steel sword (5)
-- titanium sword (10)
-- spark alloy sword (15)
-
-Armour:
-- basic armour (starter)
-- leather armour (5)
-- titanium armour (10)
-- spark alloy armour (15)
-
-Health pots:
-- small (starter)
-- medium (5)
-- large (10)
-- gigantic (15)
+ - enemy health will sometimes be negative when killed
+ - interacting with shop is broken and will interact w/ main menu instead
 */
 
 public class Combat {
@@ -229,114 +211,83 @@ public class Combat {
 
     }
 
-    public static void displayShop() {
-        /*
-         * Needs to:
-         * - show items based on level
-         * - show level up purchase
-         * - display current player sparks
-         * - have menu that shows:
-         * 1) level up
-         * 2) weapons for sale
-         * 3) armour for sale
-         * 4) items for sale
-         * - when any sale option is selected, display currently available things for
-         * purchase (block player from purchasing already owned things
-         * in the case of weapons and armour)
-         * - the display should have:
-         * - name of item
-         * - stats for item
-         * - price
-         * - description
-         */
-        String userInput = IO.readln();
-
-        Weapon basicSword = new Weapon("Basic Sword", "A beaten up piece of junk. Still better than nothing." +
-                "\n+5 att and +5 str.", 50, 5, 5);
-        Weapon steelSword = new Weapon("Steel Sword", "This sword has lost its luster, but it works just fine." +
-                "\n+10 att and +10 str.", 100, 10, 10);
-        Weapon titaniumSword = new Weapon("Titanium Sword",
+    public static void initializeShop() {
+        shop.addItem(new Weapon("Basic Sword", "A beaten up piece of junk. Still better than nothing." +
+                "\n+5 att and +5 str.", 50, 5, 5));
+        shop.addItem(new Weapon("Steel Sword", "This sword has lost its luster, but it works just fine." +
+                "\n+10 att and +10 str.", 100, 10, 10));
+        shop.addItem(new Weapon("Titanium Sword",
                 "A shiny sword with a blade that can cut through anything." +
                         "\n+15 att and +15 str.",
-                150, 15, 15);
-        Weapon sparkAlloySword = new Weapon("Spark Alloy Sword",
+                150, 15, 15));
+        shop.addItem(new Weapon("Spark Alloy Sword",
                 "This weapon glistens with lost souls and holds immense power." +
                         "\n+20 att and +20 str.",
-                200, 20, 20);
+                200, 20, 20));
 
-        Armour basicArmour = new Armour("Basic Armour", "A rusted chestplate. Still better than nothing." +
-                "+20 hp and +5 def.", 50, 20, 5);
-        Armour leatherArmour = new Armour("Leather Armour",
+        shop.addItem(new Armour("Basic Armour", "A rusted chestplate. Still better than nothing." +
+                "+20 hp and +5 def.", 50, 20, 5));
+        shop.addItem(new Armour("Leather Armour",
                 "The leather has seen better days, but it works just fine." +
                         "\n+40 hp and +10 def.",
-                100, 40, 10);
-        Armour titaniumArmour = new Armour("Titanium Armour",
+                100, 40, 10));
+        shop.addItem(new Armour("Titanium Armour",
                 "A shining beauty that can tank even the hardest of hits." +
                         "\n+60 hp and +15 def.",
-                150, 60, 15);
-        Armour sparkAlloyArmour = new Armour("Spark Alloy Armour",
+                150, 60, 15));
+        shop.addItem(new Armour("Spark Alloy Armour",
                 "This armour glistens with lost souls and holds immense power." +
                         "\n+80 hp and +20 def.",
-                200, 80, 20);
+                200, 80, 20));
 
-        Item smallHealth = new HealthPot("Small Health Potion", "A small vial filled with red liquid." +
-                "\nRestores 20 hp.", 20, 20);
-        Item medHealth = new HealthPot("Medium Health Potion", "A small bottle filled with red liquid." +
-                "\nRestores 30 hp.", 30, 30);
-        Item largeHealth = new HealthPot("Medium Health Potion", "A large bottle filled with red liquid." +
-                "\nRestores 50 hp.", 50, 50);
-        Item giantHealth = new HealthPot("Giant Health Potion", "A giant bottle filled with red liquid." +
-                "\nRestores 70 hp.", 60, 70);
+        shop.addItem(new HealthPot("Small Health Potion", "A small vial filled with red liquid." +
+                "\nRestores 20 hp.", 20, 20));
+        shop.addItem(new HealthPot("Medium Health Potion", "A small bottle filled with red liquid." +
+                "\nRestores 30 hp.", 30, 30));
+        shop.addItem(new HealthPot("Medium Health Potion", "A large bottle filled with red liquid." +
+                "\nRestores 50 hp.", 50, 50));
+        shop.addItem(new HealthPot("Giant Health Potion", "A giant bottle filled with red liquid." +
+                "\nRestores 70 hp.", 60, 70));
+
+    }
+
+    public static void displayShop() {
+        boolean shopExit = false;
+        initializeShop();
 
         IO.println("As you enter the shop, a kobold stares at you, and back to the goods laying on the table. " +
                 "\nIts clear that these are whats left of previous adventurers. A sign says: 'Will trade items for sparks'.");
         IO.println(
-                "\n1: Open level up menu\n2: View weapons for sale\n3: View armour for sale\n4: View items for sale");
+                "\n1: Open level up menu\n2: View weapons for sale\n3: View armour for sale\n4: View items for sale\n5: Exit");
         IO.println("Current sparks: " + player.getSparks() + " sparks");
 
-        if (userInput.equals("1")) {
+        while (!shopExit) {
+            String shopUserInput = IO.readln();
+            if (shopUserInput.equals("1")) {
+                ArrayList<Item> weapons = shop.getItems("weapon");
 
-        } else if (userInput.equals("2")) {
-            shop.addItem(basicSword);
-            if (player.getLevel() <= 5) {
-                shop.addItem(steelSword);
-            }
-            if (player.getLevel() <= 10) {
-                shop.addItem(titaniumSword);
-            }
-            if (player.getLevel() <= 15) {
-                shop.addItem(sparkAlloySword);
-            }
-            IO.println("weapon");
+                for (int i = 0; i < weapons.size(); i++) {
+                    IO.println((i + 1) + ": " + weapons.get(i));
+                }
 
-        } else if (userInput.equals("3")) {
-            shop.addItem(basicArmour);
-            if (player.getLevel() <= 5) {
-                shop.addItem(leatherArmour);
-            }
-            if (player.getLevel() <= 10) {
-                shop.addItem(titaniumArmour);
-            }
-            if (player.getLevel() <= 15) {
-                shop.addItem(sparkAlloyArmour);
-            }
-            IO.println(shop.getItems("armour"));
+            } else if (shopUserInput.equals("3")) {
+                ArrayList<Item> armours = shop.getItems("potion");
 
-        } else if (userInput.equals("4")) {
-            shop.addItem(smallHealth);
-            if (player.getLevel() <= 5) {
-                shop.addItem(medHealth);
+                for (int i = 0; i < armours.size(); i++) {
+                    IO.println((i + 1) + ": " + armours.get(i));
+                }
+            } else if (shopUserInput.equals("4")) {
+                ArrayList<Item> healthPotions = shop.getItems("potion");
+
+                for (int i = 0; i < healthPotions.size(); i++) {
+                    IO.println((i + 1) + ": " + healthPotions.get(i));
+                }
+            } else if (shopUserInput.equals("5")) {
+                showMenu();
+                shopExit = true;
+            } else {
+                IO.println("Invalid Input. Try again.");
             }
-            if (player.getLevel() <= 10) {
-                shop.addItem(largeHealth);
-            }
-            if (player.getLevel() <= 15) {
-                shop.addItem(giantHealth);
-            }
-            IO.println(shop.getItems("potion"));
-        } else {
-            IO.println("Invalid Input. Try again.");
         }
-
     }
 }
