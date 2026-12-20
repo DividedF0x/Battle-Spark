@@ -18,4 +18,13 @@ public class Inventory {
     public boolean hasItem(Item item) {
         return items.contains(item);
     }
+
+    public int getSize() {
+        return items.size();
+    }
+
+    @Override
+    public String toString() {
+        return items.toString();
+    }
 }

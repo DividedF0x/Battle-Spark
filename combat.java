@@ -9,7 +9,7 @@ import java.lang.Thread;
 
 public class Combat {
     // base player stats
-    public static Player player = new Player(50, 0, 10, 0, 20, 0, null);
+    public static Player player = new Player(50, 0, 10, 0, 1, 100, null);
     public static Shop shop = new Shop();
 
     public static void main(String[] args) {
@@ -40,24 +40,39 @@ public class Combat {
                     if (player.getHealth() <= 0) {
                         exit = true;
                     }
-                    // run game method
                 } else if (userInput.equals("3")) {
-                    // run shop method
                     displayShop();
                 } else if (userInput.equals("4")) {
                     boolean inventoryExit = false;
 
                     IO.println(
                             "1: Open inventory (unequipped gear and items)\n" +
-                                    "2: View your stats (Equipped gear and stats)\n" +
-                                    "3: Return to main menu");
+                                    "2: Equip gear\n" + "3: View your stats (Equipped gear and stats)\n" +
+                                    "4: Return to main menu");
                     while (!inventoryExit) {
                         userInput = IO.readln();
                         if (userInput.equals("1")) {
-                            IO.println(player.getInventory());
+                            if (player.getInventory().getSize() <= 0) {
+                                IO.println(
+                                        "You currently have no items in your inventory. Head to the shop to buy some!");
+                            } else {
+                                IO.println(player.getInventory());
+                            }
                         } else if (userInput.equals("2")) {
-                            IO.println(player.getEquipment());
+                            if (player.getInventory().getSize() <= 0) {
+                                IO.println(
+                                        "You currently have no items in your inventory. Head to the shop to buy some!");
+                            } else {
+                                IO.println(player.getInventory());
+                            }
                         } else if (userInput.equals("3")) {
+                            if (player.getEquipment() == null) {
+                                IO.println(
+                                        "You currently have no items equipped. Head to your inventory to equip some!");
+                            } else {
+                                IO.println(player.getEquipment());
+                            }
+                        } else if (userInput.equals("4")) {
                             showMenu();
                             inventoryExit = true;
                         } else {
@@ -99,6 +114,14 @@ public class Combat {
     public static void showMenu() {
 
         IO.println("1: Instructions\n2: Play Game\n3: Enter shop\n4: See stats\n5: Exit");
+    }
+
+    public static void showShopMenu() {
+        IO.println("As you enter the shop, a kobold stares at you, and back to the goods laying on the table. " +
+                "\nIts clear that these are whats left of previous adventurers. A sign says: 'Will trade items for sparks'.");
+        IO.println(
+                "\n1: Open level up menu\n2: View weapons for sale\n3: View armour for sale\n4: View items for sale\n5: Exit");
+        IO.println("Current sparks: " + player.getSparks() + " sparks");
     }
 
     public static void showInstructions() {
@@ -213,75 +236,234 @@ public class Combat {
 
     public static void initializeShop() {
         shop.addItem(new Weapon("Basic Sword", "A beaten up piece of junk. Still better than nothing." +
-                "\n+5 att and +5 str.", 50, 5, 5));
+                "\n+5 att and +5 str.", 50, 5, 5, 1));
         shop.addItem(new Weapon("Steel Sword", "This sword has lost its luster, but it works just fine." +
-                "\n+10 att and +10 str.", 100, 10, 10));
+                "\n+10 att and +10 str.", 100, 10, 10, 5));
         shop.addItem(new Weapon("Titanium Sword",
                 "A shiny sword with a blade that can cut through anything." +
                         "\n+15 att and +15 str.",
-                150, 15, 15));
+                150, 15, 15, 10));
         shop.addItem(new Weapon("Spark Alloy Sword",
                 "This weapon glistens with lost souls and holds immense power." +
                         "\n+20 att and +20 str.",
-                200, 20, 20));
+                200, 20, 20, 15));
 
         shop.addItem(new Armour("Basic Armour", "A rusted chestplate. Still better than nothing." +
-                "+20 hp and +5 def.", 50, 20, 5));
+                "+20 hp and +5 def.", 50, 20, 5, 1));
         shop.addItem(new Armour("Leather Armour",
                 "The leather has seen better days, but it works just fine." +
                         "\n+40 hp and +10 def.",
-                100, 40, 10));
+                100, 40, 10, 5));
         shop.addItem(new Armour("Titanium Armour",
                 "A shining beauty that can tank even the hardest of hits." +
                         "\n+60 hp and +15 def.",
-                150, 60, 15));
+                150, 60, 15, 10));
         shop.addItem(new Armour("Spark Alloy Armour",
                 "This armour glistens with lost souls and holds immense power." +
                         "\n+80 hp and +20 def.",
-                200, 80, 20));
+                200, 80, 20, 15));
 
         shop.addItem(new HealthPot("Small Health Potion", "A small vial filled with red liquid." +
-                "\nRestores 20 hp.", 20, 20));
+                "\nRestores 20 hp.", 20, 20, 1));
         shop.addItem(new HealthPot("Medium Health Potion", "A small bottle filled with red liquid." +
-                "\nRestores 30 hp.", 30, 30));
+                "\nRestores 30 hp.", 30, 30, 5));
         shop.addItem(new HealthPot("Medium Health Potion", "A large bottle filled with red liquid." +
-                "\nRestores 50 hp.", 50, 50));
+                "\nRestores 50 hp.", 50, 50, 10));
         shop.addItem(new HealthPot("Giant Health Potion", "A giant bottle filled with red liquid." +
-                "\nRestores 70 hp.", 60, 70));
+                "\nRestores 70 hp.", 60, 70, 15));
 
+    }
+
+    public static int calculateLevelPrice(int levelNum) {
+        int startingPrice = 50;
+        int priceIncrease = 30;
+
+        // formula for calculating linear price increase
+        return startingPrice + (levelNum - 2) * priceIncrease;
+    }
+
+    public static void displayWeapons() {
+        ArrayList<Item> weapons = shop.getItems("weapon");
+        int selection;
+        boolean exit = false;
+        String exitCondition = Integer.toString(weapons.size() + 1);
+
+        for (int i = 0; i < weapons.size(); i++) {
+            IO.println((i + 1) + ": " + weapons.get(i));
+        }
+        IO.println((weapons.size() + 1) + ": Exit");
+
+        while (!exit) {
+            String input = IO.readln();
+            try {
+                selection = Integer.parseInt(input) - 1;
+            } catch (NumberFormatException e) {
+                IO.println(e.getMessage());
+                return;
+            }
+
+            if (selection >= 0 && selection < weapons.size()) {
+                Item selectedItem = weapons.get(selection);
+                shop.buyItem(player, selectedItem);
+
+            } else if (input.equals(exitCondition)) {
+                exit = true;
+                return;
+            } else if (weapons.get(selection).getPrice() > player.getSparks()) {
+                IO.println("Not enough sparks!");
+            } else {
+                IO.println("Invalid selection!");
+            }
+
+        }
+
+    }
+
+    public static void displayArmours() {
+        ArrayList<Item> armours = shop.getItems("armour");
+        int selection;
+        boolean exit = false;
+        String exitCondition = Integer.toString(armours.size() + 1);
+
+        for (int i = 0; i < armours.size(); i++) {
+            IO.println((i + 1) + ": " + armours.get(i));
+        }
+        IO.println((armours.size() + 1) + ": Exit");
+
+        while (!exit) {
+            String input = IO.readln();
+            try {
+                selection = Integer.parseInt(input) - 1;
+            } catch (NumberFormatException e) {
+                IO.println(e.getMessage());
+                return;
+            }
+
+            if (selection >= 0 && selection < armours.size()) {
+                Item selectedItem = armours.get(selection);
+                shop.buyItem(player, selectedItem);
+            } else if (input.equals(exitCondition)) {
+                exit = true;
+                return;
+            } else if (armours.get(selection).getPrice() > player.getSparks()) {
+                IO.println("Not enough sparks!");
+            } else {
+                IO.println("Invalid selection!");
+            }
+        }
+
+    }
+
+    public static void displayItems() {
+        ArrayList<Item> items = shop.getItems("potion");
+        int selection;
+        boolean exit = false;
+        String exitCondition = Integer.toString(items.size() + 1);
+
+        for (int i = 0; i < items.size(); i++) {
+            IO.println((i + 1) + ": " + items.get(i));
+        }
+        IO.println((items.size() + 1) + ": Exit");
+
+        while (!exit) {
+            String input = IO.readln();
+            try {
+                selection = Integer.parseInt(input) - 1;
+            } catch (NumberFormatException e) {
+                IO.println(e.getMessage());
+                return;
+            }
+
+            if (selection >= 0 && selection < items.size()) {
+                Item selectedItem = items.get(selection);
+                shop.buyItem(player, selectedItem);
+
+            } else if (input.equals(exitCondition)) {
+                exit = true;
+                return;
+            } else if (items.get(selection).getPrice() > player.getSparks()) {
+                IO.println("Not enough sparks!");
+            } else if (items.get(selection).getLevel() > player.getLevel()) {
+                IO.println("Your level is too low to purchase this item!");
+            } else {
+                IO.println("Invalid selection!");
+            }
+        }
+    }
+
+    public static void displayLevelUp() {
+        int currentLevel = player.getLevel();
+
+        if (currentLevel >= 20) {
+            IO.println("You have reached the maximum level!");
+            return;
+        }
+
+        Level level = new Level(currentLevel + 1, calculateLevelPrice(currentLevel + 1));
+
+        IO.println(level);
+        IO.println("1: Purchase level" + "\n2: Return to shop");
+    }
+
+    public static void purchaseLevel() {
+        int currentLevel = player.getLevel();
+
+        if (currentLevel >= 20) {
+            IO.println("Maximum level reached!");
+            return;
+        }
+
+        int nextLevel = currentLevel + 1;
+        int price = calculateLevelPrice(nextLevel);
+
+        if (player.getSparks() >= price) {
+            player.setSparks(player.getSparks() - price);
+            player.setLevel(nextLevel);
+
+            IO.println("You purchased level " + nextLevel + "!");
+        } else {
+            IO.println("Not enough sparks!");
+        }
+    }
+
+    public static void levelUpShopDisplay() {
+        boolean exit = false;
+
+        while (!exit) {
+            displayLevelUp();
+
+            if (player.getLevel() >= 20) {
+                break;
+            }
+
+            String input = IO.readln();
+
+            if (input.equals("1")) {
+                purchaseLevel();
+            } else if (input.equals("2")) {
+                exit = true;
+            } else {
+                IO.println("Not a valid input!");
+            }
+        }
     }
 
     public static void displayShop() {
         boolean shopExit = false;
         initializeShop();
 
-        IO.println("As you enter the shop, a kobold stares at you, and back to the goods laying on the table. " +
-                "\nIts clear that these are whats left of previous adventurers. A sign says: 'Will trade items for sparks'.");
-        IO.println(
-                "\n1: Open level up menu\n2: View weapons for sale\n3: View armour for sale\n4: View items for sale\n5: Exit");
-        IO.println("Current sparks: " + player.getSparks() + " sparks");
-
         while (!shopExit) {
+            showShopMenu();
             String shopUserInput = IO.readln();
+
             if (shopUserInput.equals("1")) {
-                ArrayList<Item> weapons = shop.getItems("weapon");
-
-                for (int i = 0; i < weapons.size(); i++) {
-                    IO.println((i + 1) + ": " + weapons.get(i));
-                }
-
+                levelUpShopDisplay();
+            } else if (shopUserInput.equals("2")) {
+                displayWeapons();
             } else if (shopUserInput.equals("3")) {
-                ArrayList<Item> armours = shop.getItems("potion");
-
-                for (int i = 0; i < armours.size(); i++) {
-                    IO.println((i + 1) + ": " + armours.get(i));
-                }
+                displayArmours();
             } else if (shopUserInput.equals("4")) {
-                ArrayList<Item> healthPotions = shop.getItems("potion");
-
-                for (int i = 0; i < healthPotions.size(); i++) {
-                    IO.println((i + 1) + ": " + healthPotions.get(i));
-                }
+                displayItems();
             } else if (shopUserInput.equals("5")) {
                 showMenu();
                 shopExit = true;

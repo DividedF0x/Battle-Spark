@@ -3,8 +3,8 @@ public class Weapon extends Item {
     private int strength;
 
     public Weapon(String name, String description,
-            int price, int attack, int strength) {
-        super(name, description, price, "weapon");
+            int price, int attack, int strength, int level) {
+        super(name, description, price, "weapon", level);
         this.attack = attack;
         this.strength = strength;
     }

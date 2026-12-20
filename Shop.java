@@ -42,6 +42,9 @@ public class Shop {
         if (player.getSparks() < item.getPrice()) {
             return false;
         }
+        if (player.getLevel() < item.getLevel()) {
+            return false;
+        }
 
         player.setSparks(player.getSparks() - item.getPrice());
         player.getInventory().addItem(item);

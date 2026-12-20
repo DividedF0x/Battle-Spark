@@ -89,7 +89,14 @@ public class Player {
     }
 
     public void equipItem(String slot, Item item) {
-        equipment.put(slot, item);
+        // Slots are: weapon, armour
+        if (slot.equalsIgnoreCase("weapon") || slot.equalsIgnoreCase("armour")) {
+            equipment.put(slot, item);
+        }
+        else {
+            throw new IllegalArgumentException();
+        }
+
     }
 
     public void unequipItem(String slot) {
