@@ -7,6 +7,13 @@ public class Inventory {
         return items;
     }
 
+    public Item getItem(int index) {
+        if (index >= 0 && index < items.size()) {
+            return items.get(index);
+        }
+        return null;
+    }
+
     public void addItem(Item item) {
         items.add(item);
     }

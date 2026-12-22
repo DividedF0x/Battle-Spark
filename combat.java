@@ -7,6 +7,13 @@ import java.lang.Thread;
  - interacting with shop is broken and will interact w/ main menu instead
 */
 
+/*
+TODO: make purchase of items functional
+TODO: make sure every option has a menu exit selection
+TODO: tie everything together to be playable
+TODO: polish and bugfix
+*/
+
 public class Combat {
     // base player stats
     public static Player player = new Player(50, 0, 10, 0, 1, 100, null);
@@ -44,35 +51,22 @@ public class Combat {
                     displayShop();
                 } else if (userInput.equals("4")) {
                     boolean inventoryExit = false;
-
                     IO.println(
-                            "1: Open inventory (unequipped gear and items)\n" +
-                                    "2: Equip gear\n" + "3: View your stats (Equipped gear and stats)\n" +
-                                    "4: Return to main menu");
+                            "1: Open inventory (equip gear and items)\n"
+                                    + "2: View your stats (Equipped gear and stats)\n" +
+                                    "3: Return to main menu");
                     while (!inventoryExit) {
                         userInput = IO.readln();
                         if (userInput.equals("1")) {
-                            if (player.getInventory().getSize() <= 0) {
-                                IO.println(
-                                        "You currently have no items in your inventory. Head to the shop to buy some!");
-                            } else {
-                                IO.println(player.getInventory());
-                            }
+
                         } else if (userInput.equals("2")) {
-                            if (player.getInventory().getSize() <= 0) {
-                                IO.println(
-                                        "You currently have no items in your inventory. Head to the shop to buy some!");
-                            } else {
-                                IO.println(player.getInventory());
-                            }
-                        } else if (userInput.equals("3")) {
                             if (player.getEquipment() == null) {
                                 IO.println(
                                         "You currently have no items equipped. Head to your inventory to equip some!");
                             } else {
                                 IO.println(player.getEquipment());
                             }
-                        } else if (userInput.equals("4")) {
+                        } else if (userInput.equals("3")) {
                             showMenu();
                             inventoryExit = true;
                         } else {
@@ -302,17 +296,37 @@ public class Combat {
                 return;
             }
 
-            if (selection >= 0 && selection < weapons.size()) {
-                Item selectedItem = weapons.get(selection);
-                shop.buyItem(player, selectedItem);
-
-            } else if (input.equals(exitCondition)) {
+            if (input.equals(exitCondition)) {
                 exit = true;
                 return;
-            } else if (weapons.get(selection).getPrice() > player.getSparks()) {
-                IO.println("Not enough sparks!");
-            } else {
+            }
+
+            if (selection < 0 || selection > weapons.size()) {
                 IO.println("Invalid selection!");
+                continue;
+            }
+
+            Item selectedItem = weapons.get(selection);
+
+            if (weapons.get(selection).getPrice() > player.getSparks()) {
+                IO.println("Not enough sparks!");
+                continue;
+            }
+
+            if (input.equals(exitCondition)) {
+                exit = true;
+                return;
+            }
+
+            if (weapons.get(selection).getLevel() > player.getLevel()) {
+                IO.println("Your level is too low to purchase this weapon!");
+                continue;
+            }
+
+            boolean purchase = shop.buyItem(player, selectedItem);
+
+            if (!purchase) {
+                IO.println("Purchase failed. This could be an issue with spark or level requirements.");
             }
 
         }
@@ -339,19 +353,40 @@ public class Combat {
                 return;
             }
 
-            if (selection >= 0 && selection < armours.size()) {
-                Item selectedItem = armours.get(selection);
-                shop.buyItem(player, selectedItem);
-            } else if (input.equals(exitCondition)) {
+            if (input.equals(exitCondition)) {
                 exit = true;
                 return;
-            } else if (armours.get(selection).getPrice() > player.getSparks()) {
-                IO.println("Not enough sparks!");
-            } else {
-                IO.println("Invalid selection!");
             }
-        }
 
+            if (selection < 0 || selection > armours.size()) {
+                IO.println("Invalid selection!");
+                continue;
+            }
+
+            Item selectedItem = armours.get(selection);
+
+            if (armours.get(selection).getPrice() > player.getSparks()) {
+                IO.println("Not enough sparks!");
+                continue;
+            }
+
+            if (input.equals(exitCondition)) {
+                exit = true;
+                return;
+            }
+
+            if (armours.get(selection).getLevel() > player.getLevel()) {
+                IO.println("Your level is too low to purchase this armour!");
+                continue;
+            }
+
+            boolean purchase = shop.buyItem(player, selectedItem);
+
+            if (!purchase) {
+                IO.println("Purchase failed. This could be an issue with spark or level requirements.");
+            }
+
+        }
     }
 
     public static void displayItems() {
@@ -374,19 +409,32 @@ public class Combat {
                 return;
             }
 
-            if (selection >= 0 && selection < items.size()) {
-                Item selectedItem = items.get(selection);
-                shop.buyItem(player, selectedItem);
-
-            } else if (input.equals(exitCondition)) {
+            if (input.equals(exitCondition)) {
                 exit = true;
                 return;
-            } else if (items.get(selection).getPrice() > player.getSparks()) {
-                IO.println("Not enough sparks!");
-            } else if (items.get(selection).getLevel() > player.getLevel()) {
-                IO.println("Your level is too low to purchase this item!");
-            } else {
+            }
+
+            if (selection < 0 || selection > items.size()) {
                 IO.println("Invalid selection!");
+                continue;
+            }
+
+            Item selectedItem = items.get(selection);
+
+            if (items.get(selection).getPrice() > player.getSparks()) {
+                IO.println("Not enough sparks!");
+                continue;
+            }
+
+            if (items.get(selection).getLevel() > player.getLevel()) {
+                IO.println("Your level is too low to purchase this potion!");
+                continue;
+            }
+
+            boolean purchase = shop.buyItem(player, selectedItem);
+
+            if (!purchase) {
+                IO.println("Purchase failed. This could be an issue with spark or level requirements.");
             }
         }
     }
@@ -403,6 +451,20 @@ public class Combat {
 
         IO.println(level);
         IO.println("1: Purchase level" + "\n2: Return to shop");
+    }
+
+    public static void displayInventory() {
+        Inventory inventory = player.getInventory();
+        if (inventory.getSize() <= 0) {
+            IO.println(
+                    "You currently have no items in your inventory. Head to the shop to buy some!");
+        } else {
+            IO.println(inventory);
+            for (int i = 0; i < inventory.getSize(); i++) {
+                IO.println((i + 1) + ": " + inventory.getItem(i));
+            }
+            IO.println((inventory.getSize() + 1) + ": Exit");
+        }
     }
 
     public static void purchaseLevel() {
@@ -454,17 +516,17 @@ public class Combat {
 
         while (!shopExit) {
             showShopMenu();
-            String shopUserInput = IO.readln();
+            String input = IO.readln();
 
-            if (shopUserInput.equals("1")) {
+            if (input.equals("1")) {
                 levelUpShopDisplay();
-            } else if (shopUserInput.equals("2")) {
+            } else if (input.equals("2")) {
                 displayWeapons();
-            } else if (shopUserInput.equals("3")) {
+            } else if (input.equals("3")) {
                 displayArmours();
-            } else if (shopUserInput.equals("4")) {
+            } else if (input.equals("4")) {
                 displayItems();
-            } else if (shopUserInput.equals("5")) {
+            } else if (input.equals("5")) {
                 showMenu();
                 shopExit = true;
             } else {
