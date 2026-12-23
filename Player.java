@@ -92,14 +92,35 @@ public class Player {
         // Slots are: weapon, armour
         if (slot.equalsIgnoreCase("weapon") || slot.equalsIgnoreCase("armour")) {
             equipment.put(slot, item);
-        }
-        else {
-            throw new IllegalArgumentException();
+
+            Item oldItem = equipment.get(slot);
+
+            if (oldItem != null) {
+                inventory.addItem(oldItem);
+            }
+
+            // equips item
+            equipment.put(slot.toLowerCase(), item);
+
+            // removes item from inventory
+            inventory.removeItem(item);
+
+            IO.println("Equipped " + item + "!");
+        } else {
+            throw new IllegalArgumentException("Invalid item slot: " + slot);
         }
 
     }
 
     public void unequipItem(String slot) {
         equipment.remove(slot);
+    }
+
+    public void heal(int regenAmount) {
+        health += regenAmount;
+        
+        if (health > 100) {
+            health = 100;
+        }
     }
 }

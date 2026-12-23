@@ -8,10 +8,20 @@ Battle Spark is a simple CLI battler. You enter a dungeon and your goal is to re
 - Flavor text to enhance your dungeon crawling
 
 # How to run
-Will be added later
+Please note that Java Runtime Environment (JRE) needs to be installed on your computer.
+1: Download the latest release, BattleSpark.jar from the releases page.
+2: Open the folder containing BattleSpark.jar
+3: Open Powershell or Command prompt in said folder and Run: 
+```java -jar BattleSpark.jar```
 
 # Known bugs
-- None right now! Please let me know if you find a bug.
+- Enemy health will sometimes display as negative when killed.
+
+# Features to be added
+- Player classes
+- More item types
+- Different enemy attacks
+- Official ending to the game
 
 # AI usage disclosure
 AI was used for debugging and to help me understand certain Java concepts. This is my first time working in Java and my first big project so I needed some extra help. No code was written by AI and all of my ideas are my own.

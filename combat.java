@@ -1,18 +1,7 @@
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Random;
 import java.lang.Thread;
-
-/* Issues
- - enemy health will sometimes be negative when killed
- - interacting with shop is broken and will interact w/ main menu instead
-*/
-
-/*
-TODO: make purchase of items functional
-TODO: make sure every option has a menu exit selection
-TODO: tie everything together to be playable
-TODO: polish and bugfix
-*/
 
 public class Combat {
     // base player stats
@@ -21,69 +10,63 @@ public class Combat {
 
     public static void main(String[] args) {
         boolean exit = false;
-
+        IO.println(
+                "As you step into the dungeon, you feel a sense of forboding wrapping around you. " +
+                        "Will you manage to escape, or will you be lost to the cavernous labyrinth forever...");
+        IO.println("Welcome to Battle Spark, a simple CLI RPG. Please view the menu below for commands.");
+        showMenu();
         while (!exit) {
-            String userInput = IO.readln().toString();
-            IO.println(
-                    "As you step into the dungeon, you feel a sense of forboding wrapping around you. " +
-                            "Will you manage to escape, or will you be lost to the cavernous labyrinth forever...");
-            IO.println("Welcome to Battle Spark, a simple CLI RPG. Please view the menu below for commands.");
-            showMenu();
+            String userInput = IO.readln();
 
-            while (userInput != null) {
-                userInput = IO.readln();
-                if (userInput.equals("1")) {
+            if (userInput.equals(null)) {
+                IO.println("Input cannot be null!");
+                continue;
+            }
 
-                    showInstructions();
-                    showMenu();
+            if (userInput.equals("1")) {
+                showInstructions();
+            } else if (userInput.equals("2")) {
+                IO.println("Entering the dungeon...");
+                try {
+                    enemyEncounter();
+                } catch (InterruptedException e) {
+                    IO.println(e);
+                }
+                if (player.getHealth() <= 0) {
+                    exit = true;
+                }
+            } else if (userInput.equals("3")) {
+                displayShop();
+            } else if (userInput.equals("4")) {
+                boolean inventoryExit = false;
 
-                } else if (userInput.equals("2")) {
-                    IO.println("Entering the dungeon...");
-                    try {
-                        enemyEncounter();
-                    } catch (InterruptedException e) {
-                        IO.println(e);
-                    }
-                    if (player.getHealth() <= 0) {
-                        exit = true;
-                    }
-                } else if (userInput.equals("3")) {
-                    displayShop();
-                } else if (userInput.equals("4")) {
-                    boolean inventoryExit = false;
+                while (!inventoryExit) {
                     IO.println(
                             "1: Open inventory (equip gear and items)\n"
                                     + "2: View your stats (Equipped gear and stats)\n" +
                                     "3: Return to main menu");
-                    while (!inventoryExit) {
-                        userInput = IO.readln();
-                        if (userInput.equals("1")) {
 
-                        } else if (userInput.equals("2")) {
-                            if (player.getEquipment() == null) {
-                                IO.println(
-                                        "You currently have no items equipped. Head to your inventory to equip some!");
-                            } else {
-                                IO.println(player.getEquipment());
-                            }
-                        } else if (userInput.equals("3")) {
-                            showMenu();
-                            inventoryExit = true;
-                        } else {
-                            IO.println("Invalid Input. Try again.");
-                        }
+                    userInput = IO.readln();
+                    if (userInput.equals("1")) {
+                        displayInventory();
+                    } else if (userInput.equals("2")) {
+                        displayEquipment();
+                    } else if (userInput.equals("3")) {
+                        inventoryExit = true;
+                    } else {
+                        IO.println("Invalid Input. Try again.");
                     }
-
-                } else if (userInput.equals("5")) {
-                    IO.println("Thanks for playing!");
-                    exit = true;
-                } else {
-                    IO.println("Invalid Input. Try again.");
                 }
+                showMenu();
+            } else if (userInput.equals("5")) {
+                IO.println("Thanks for playing!");
+                exit = true;
+                return;
+            } else {
+                IO.println("Invalid Input. Try again.");
+                continue;
             }
-
         }
-
     }
 
     public static Enemy determineEnemyStats(int playerLevel) {
@@ -123,7 +106,7 @@ public class Combat {
         IO.println(
                 "Your goal is to reach level 20 and leave the dungeon. Along the way, you will battle enemies of various difficulties and improve your gear.");
         IO.println(
-                "Each level up you will get stronger, and will have the opportunity to move further along in the dungeon to get closer to the exit. But beware! Enemies will become stronger too.");
+                "Each level up you will get stronger, and will have the opportunity to move further along in the dungeon to get closer to the exit. But beware! Enemies will become stronger every five levels.");
         IO.println(
                 "Do you think you have what it takes? Venture forth and prove yourself a worthy adventurer!");
     }
@@ -198,17 +181,13 @@ public class Combat {
             if (whoGoesFirst == 0) {
                 playerAttack(player, enemy);
                 Thread.sleep(200);
-
-                if (enemy.getHealth() <= 0) {
-                    IO.println("The " + randomEnemy + " has been slain! You feel its life force flow into you and gain "
-                            + sparksEarned + " sparks.");
-                    player.setSparks(player.getSparks() + sparksEarned);
+                if (isEnemyDefeated(randomEnemy, enemy, sparksEarned)) {
                     break;
                 }
                 enemyAttack(enemy);
                 Thread.sleep(200);
 
-            } else if (whoGoesFirst == 1) {
+            } else {
                 enemyAttack(enemy);
                 Thread.sleep(200);
 
@@ -216,9 +195,9 @@ public class Combat {
                     playerAttack(player, enemy);
                 }
                 Thread.sleep(200);
-            } else {
-                throw new IllegalArgumentException(
-                        "The variable 'whoGoesFirst' must have a value of either 0 or 1.");
+                if (isEnemyDefeated(randomEnemy, enemy, sparksEarned)) {
+                    break;
+                }
             }
             if (player.getHealth() <= 0) {
                 IO.println("Your health reached zero! Game over.");
@@ -226,6 +205,16 @@ public class Combat {
             }
         }
 
+    }
+
+    public static boolean isEnemyDefeated(String randomEnemy, Enemy enemy, int sparksEarned) {
+        if (enemy.getHealth() <= 0) {
+            IO.println("The " + randomEnemy + " has been slain! You feel its life force flow into you and gain "
+                    + sparksEarned + " sparks.");
+            player.setSparks(player.getSparks() + sparksEarned);
+            return true;
+        }
+        return false;
     }
 
     public static void initializeShop() {
@@ -370,11 +359,6 @@ public class Combat {
                 continue;
             }
 
-            if (input.equals(exitCondition)) {
-                exit = true;
-                return;
-            }
-
             if (armours.get(selection).getLevel() > player.getLevel()) {
                 IO.println("Your level is too low to purchase this armour!");
                 continue;
@@ -455,16 +439,94 @@ public class Combat {
 
     public static void displayInventory() {
         Inventory inventory = player.getInventory();
-        if (inventory.getSize() <= 0) {
-            IO.println(
-                    "You currently have no items in your inventory. Head to the shop to buy some!");
-        } else {
-            IO.println(inventory);
-            for (int i = 0; i < inventory.getSize(); i++) {
-                IO.println((i + 1) + ": " + inventory.getItem(i));
-            }
-            IO.println((inventory.getSize() + 1) + ": Exit");
+        int selection;
+        boolean exit = false;
+        String exitCondition = Integer.toString(inventory.getSize() + 1);
+        int inventorySize = inventory.getSize();
+
+        for (int i = 0; i < inventorySize; i++) {
+            IO.println((i + 1) + ": " + inventory.getItem(i));
         }
+        IO.println((inventorySize + 1) + ": Exit");
+
+        while (!exit) {
+            String input = IO.readln();
+            try {
+                selection = Integer.parseInt(input) - 1;
+            } catch (NumberFormatException e) {
+                IO.println(e.getMessage());
+                return;
+            }
+
+            if (input.equals(exitCondition)) {
+                exit = true;
+                return;
+            }
+
+            if (inventorySize <= 0) {
+                IO.println(
+                        "You currently have no items in your inventory. Head to the shop to buy some!");
+                continue;
+            }
+
+            if (selection == inventorySize) {
+                return;
+            }
+
+            if (selection < 0 || selection >= inventorySize) {
+                IO.println("Invalid selection!");
+                continue;
+            }
+
+            Item selectedItem = inventory.getItem(selection);
+
+            try {
+                if (!(selectedItem instanceof HealthPot)) {
+                    player.equipItem(selectedItem.getType(), selectedItem);
+                }
+                else if (selectedItem instanceof HealthPot potion) {
+                    player.heal(potion.getRegen());
+
+                    inventory.removeItem(selectedItem);
+
+                    IO.println("You used a " + potion.getName() + " and healed " + potion.getRegen() + " health!" +
+                "You now have " + player.getHealth() + " health.");
+                }
+            } catch (IllegalArgumentException e) {
+                IO.println("You cannot equip this item!");
+            }
+        }
+    }
+
+    public static void displayEquipment() {
+        HashMap<String, Item> equipment = player.getEquipment();
+
+        if (equipment != null && !equipment.isEmpty()) {
+            for (String slot : equipment.keySet()) {
+                IO.println(slot + ": " + equipment.get(slot));
+            }
+        } else {
+            IO.println(
+                    "You currently have no items equipped. Head to your inventory to equip some!");
+        }
+        IO.println();
+        IO.println("Health: " + player.getHealth());
+        IO.println("Defense: " + player.getDefense());
+        IO.println("Attack: " + player.getAttack());
+        IO.println("Strength: " + player.getStrength());
+        IO.println("Sparks: " + player.getSparks());
+        IO.println("1: Exit");
+
+        while (true) {
+            String input = IO.readln();
+
+            if (input.equals("1")) {
+                return;
+            }
+            IO.println("Invalid input. Enter 1 to exit.");
+
+        }
+
     }
 
     public static void purchaseLevel() {
