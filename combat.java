@@ -5,7 +5,7 @@ import java.lang.Thread;
 
 public class Combat {
     // base player stats
-    public static Player player = new Player(50, 0, 10, 0, 1, 100, null);
+    public static Player player = new Player(50, 0, 10, 0, 1, 0, null);
     public static Shop shop = new Shop();
 
     public static void main(String[] args) {

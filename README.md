@@ -23,5 +23,8 @@ Please note that Java Runtime Environment (JRE) needs to be installed on your co
 - Different enemy attacks
 - Official ending to the game
 
+# Screenshots
+
+
 # AI usage disclosure
 AI was used for debugging and to help me understand certain Java concepts. This is my first time working in Java and my first big project so I needed some extra help. No code was written by AI and all of my ideas are my own.
