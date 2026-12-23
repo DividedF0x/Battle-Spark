@@ -24,6 +24,14 @@ Please note that Java Runtime Environment (JRE) needs to be installed on your co
 - Official ending to the game
 
 # Screenshots
+<img width="1522" height="150" alt="image" src="https://github.com/user-attachments/assets/76301475-9db5-46d2-b6d5-9f772ff7406a" />
+<img width="1562" height="131" alt="image" src="https://github.com/user-attachments/assets/406562cd-9730-4160-87c6-783972079fac" />
+<img width="1095" height="230" alt="image" src="https://github.com/user-attachments/assets/c1260e28-d90b-4b37-b928-313f64ded08f" />
+<img width="437" height="82" alt="image" src="https://github.com/user-attachments/assets/f370c950-fe90-47f6-bde4-406798f5659b" />
+
+
+
+
 
 
 # AI usage disclosure
