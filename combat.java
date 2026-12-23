@@ -18,7 +18,7 @@ public class Combat {
         while (!exit) {
             String userInput = IO.readln();
 
-            if (userInput.equals(null)) {
+            if (userInput == null) {
                 IO.println("Input cannot be null!");
                 continue;
             }
@@ -34,6 +34,9 @@ public class Combat {
                 }
                 if (player.getHealth() <= 0) {
                     exit = true;
+                }
+                else {
+                    showMenu();
                 }
             } else if (userInput.equals("3")) {
                 displayShop();
