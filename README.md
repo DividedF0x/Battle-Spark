@@ -16,6 +16,7 @@ Please note that Java Runtime Environment (JRE) needs to be installed on your co
 
 # Known bugs
 - Enemy health will sometimes display as negative when killed.
+- Potion shop can display duplicate entries.
 
 # Features to be added
 - Player classes
