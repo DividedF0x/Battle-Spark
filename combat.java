@@ -5,7 +5,7 @@ import java.lang.Thread;
 
 public class Combat {
     // base player stats
-    public static Player player = new Player(50, 0, 10, 0, 1, 0, null);
+    public static Player player = new Player(100, 0, 10, 0, 1, 0, null);
     public static Shop shop = new Shop();
 
     public static void main(String[] args) {
@@ -75,9 +75,9 @@ public class Combat {
     public static Enemy determineEnemyStats(int playerLevel) {
         try {
             if (playerLevel <= 5) {
-                return new Enemy(20, 40, 5, 10, 0, 0, 0, 0);
+                return new Enemy(15, 25, 5, 10, 0, 0, 0, 0);
             } else if (playerLevel <= 10) {
-                return new Enemy(40, 60, 10, 15, 0, 10, 0, 10);
+                return new Enemy(25, 40, 10, 15, 0, 10, 0, 10);
             } else if (playerLevel <= 15) {
                 return new Enemy(40, 60, 15, 20, 5, 15, 5, 15);
             } else if (playerLevel <= 20) {
@@ -142,15 +142,15 @@ public class Combat {
         int sparksEarned;
         try {
             if (playerLevel <= 5) {
-                sparksEarned = random.nextInt(6) + 5;
+                sparksEarned = random.nextInt(16) + 5;
                 return sparksEarned;
             } else if (playerLevel <= 10) {
-                sparksEarned = random.nextInt(6) + 10;
+                sparksEarned = random.nextInt(16) + 10;
                 return sparksEarned;
             } else if (playerLevel <= 15) {
-                sparksEarned = random.nextInt(11) + 15;
+                sparksEarned = random.nextInt(21) + 15;
             } else if (playerLevel <= 20) {
-                sparksEarned = random.nextInt(16) + 20;
+                sparksEarned = random.nextInt(26) + 20;
                 return sparksEarned;
             }
         } catch (IllegalArgumentException e) {
@@ -222,41 +222,41 @@ public class Combat {
 
     public static void initializeShop() {
         shop.addItem(new Weapon("Basic Sword", "A beaten up piece of junk. Still better than nothing." +
-                "\n+5 att and +5 str.", 50, 5, 5, 1));
+                "\n+5 att and +5 str.", 25, 5, 5, 1));
         shop.addItem(new Weapon("Steel Sword", "This sword has lost its luster, but it works just fine." +
-                "\n+10 att and +10 str.", 100, 10, 10, 5));
+                "\n+10 att and +10 str.", 50, 10, 10, 5));
         shop.addItem(new Weapon("Titanium Sword",
                 "A shiny sword with a blade that can cut through anything." +
                         "\n+15 att and +15 str.",
-                150, 15, 15, 10));
+                100, 15, 15, 10));
         shop.addItem(new Weapon("Spark Alloy Sword",
                 "This weapon glistens with lost souls and holds immense power." +
                         "\n+20 att and +20 str.",
-                200, 20, 20, 15));
+                150, 20, 20, 15));
 
         shop.addItem(new Armour("Basic Armour", "A rusted chestplate. Still better than nothing." +
-                "+20 hp and +5 def.", 50, 20, 5, 1));
+                "+20 hp and +5 def.", 25, 20, 5, 1));
         shop.addItem(new Armour("Leather Armour",
                 "The leather has seen better days, but it works just fine." +
                         "\n+40 hp and +10 def.",
-                100, 40, 10, 5));
+                50, 40, 10, 5));
         shop.addItem(new Armour("Titanium Armour",
                 "A shining beauty that can tank even the hardest of hits." +
                         "\n+60 hp and +15 def.",
-                150, 60, 15, 10));
+                100, 60, 15, 10));
         shop.addItem(new Armour("Spark Alloy Armour",
                 "This armour glistens with lost souls and holds immense power." +
                         "\n+80 hp and +20 def.",
-                200, 80, 20, 15));
+                150, 80, 20, 15));
 
         shop.addItem(new HealthPot("Small Health Potion", "A small vial filled with red liquid." +
-                "\nRestores 20 hp.", 20, 20, 1));
+                "\nRestores 40 hp.", 10, 40, 1));
         shop.addItem(new HealthPot("Medium Health Potion", "A small bottle filled with red liquid." +
-                "\nRestores 30 hp.", 30, 30, 5));
-        shop.addItem(new HealthPot("Medium Health Potion", "A large bottle filled with red liquid." +
-                "\nRestores 50 hp.", 50, 50, 10));
+                "\nRestores 60 hp.", 20, 60, 5));
+        shop.addItem(new HealthPot("Large Health Potion", "A large bottle filled with red liquid." +
+                "\nRestores 100 hp.", 40, 100, 10));
         shop.addItem(new HealthPot("Giant Health Potion", "A giant bottle filled with red liquid." +
-                "\nRestores 70 hp.", 60, 70, 15));
+                "\nRestores 140 hp.", 50, 140, 15));
 
     }
 
@@ -493,7 +493,7 @@ public class Combat {
                     inventory.removeItem(selectedItem);
 
                     IO.println("You used a " + potion.getName() + " and healed " + potion.getRegen() + " health!" +
-                "You now have " + player.getHealth() + " health.");
+                " You now have " + player.getHealth() + " health.");
                 }
             } catch (IllegalArgumentException e) {
                 IO.println("You cannot equip this item!");
