@@ -8,10 +8,12 @@ public class Armour extends Item {
         this.defense = defense;
     }
 
+    @Override
     public int getHealth() {
         return health;
     }
 
+    @Override
     public int getDefense() {
         return defense;
     }

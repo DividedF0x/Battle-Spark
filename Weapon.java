@@ -9,10 +9,13 @@ public class Weapon extends Item {
         this.strength = strength;
     }
 
+    @Override
     public int getAttack() {
         return attack;
     }
 
+
+    @Override
     public int getStrength() {
         return strength;
     }

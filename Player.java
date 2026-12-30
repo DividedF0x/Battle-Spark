@@ -2,6 +2,7 @@ import java.util.HashMap;
 
 public class Player {
     private int health;
+    private int maxHealth;
     private int defense;
     private int attack;
     private int strength;
@@ -9,23 +10,26 @@ public class Player {
     private int sparks;
     private HashMap<String, Item> equipment = new HashMap<>();
     private Inventory inventory = new Inventory();
+    private PlayerClass playerClass;
 
-    public Player(int health, int defense,
+    public Player(int health, int maxHealth, int defense,
             int attack, int strength,
-            int level, int sparks,
-            HashMap<String, Item> equipment) {
+            int level, int sparks) {
         this.health = health;
+        this.maxHealth = maxHealth;
         this.defense = defense;
         this.attack = attack;
         this.strength = strength;
         this.level = level;
         this.sparks = sparks;
-        this.equipment = equipment;
-
     }
 
     public int getHealth() {
         return health;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
     }
 
     public int getDefense() {
@@ -56,8 +60,16 @@ public class Player {
         return inventory;
     }
 
+    public PlayerClass getPlayerClass() {
+        return playerClass;
+    }
+
     public void setHealth(int health) {
         this.health = health;
+    }
+
+    public void setMaxHealth(int maxHealth) {
+        this.maxHealth = maxHealth;
     }
 
     public void setDefense(int defense) {
@@ -88,27 +100,40 @@ public class Player {
         this.equipment = equipment;
     }
 
+    public void setPlayerClass(PlayerClass playerClass) {
+        this.playerClass = playerClass;
+    }
+
     public void equipItem(String slot, Item item) {
         // Slots are: weapon, armour
-        if (slot.equalsIgnoreCase("weapon") || slot.equalsIgnoreCase("armour")) {
-            equipment.put(slot, item);
+        if (!slot.equalsIgnoreCase("weapon") && !slot.equalsIgnoreCase("armour")) {
+            throw new IllegalArgumentException("Invalid item slot: " + slot);
+        }
 
-            Item oldItem = equipment.get(slot);
+        slot = slot.toLowerCase();
+        Item oldItem = equipment.get(slot);
 
-            if (oldItem != null) {
+        if (oldItem != null) {
+                attack -= oldItem.getAttack();
+                strength -= oldItem.getStrength();
+                health -= oldItem.getHealth();
+                defense -= oldItem.getDefense();
+
                 inventory.addItem(oldItem);
             }
 
             // equips item
             equipment.put(slot.toLowerCase(), item);
 
+            attack += item.getAttack();
+            strength += item.getStrength();
+            health += item.getHealth();
+            defense += item.getDefense();
+
             // removes item from inventory
             inventory.removeItem(item);
 
-            IO.println("Equipped " + item + "!");
-        } else {
-            throw new IllegalArgumentException("Invalid item slot: " + slot);
-        }
+            IO.println("Equipped " + item.getName() + "!");
 
     }
 
@@ -118,9 +143,9 @@ public class Player {
 
     public void heal(int regenAmount) {
         health += regenAmount;
-        
-        if (health > 100) {
-            health = 100;
+
+        if (health > maxHealth) {
+            health = maxHealth;
         }
     }
 }

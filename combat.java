@@ -5,11 +5,16 @@ import java.lang.Thread;
 
 public class Combat {
     // base player stats
-    public static Player player = new Player(100, 0, 10, 0, 1, 0, null);
+    public static Player player = new Player(100, 100, 0, 10, 0, 1, 25);
     public static Shop shop = new Shop();
+    public static PlayerClass barbarian = new PlayerClass(0.9, 0.9, 1.1, 1.1, "barbarian",
+            "A strength based class. You trade defense for extra power.\n-10% hp\n-10% def\n+10% att\n+10% str");
+    public static PlayerClass knight = new PlayerClass(1.1, 1.1, 0.9, 0.9, "knight",
+            "A defense based class. You trade strength for extra toughness.\n+10% hp\n+10% def\n-10% att\n -10% str");
 
     public static void main(String[] args) {
         boolean exit = false;
+        selectClass();
         IO.println(
                 "As you step into the dungeon, you feel a sense of forboding wrapping around you. " +
                         "Will you manage to escape, or will you be lost to the cavernous labyrinth forever...");
@@ -34,8 +39,7 @@ public class Combat {
                 }
                 if (player.getHealth() <= 0) {
                     exit = true;
-                }
-                else {
+                } else {
                     showMenu();
                 }
             } else if (userInput.equals("3")) {
@@ -261,8 +265,8 @@ public class Combat {
     }
 
     public static int calculateLevelPrice(int levelNum) {
-        int startingPrice = 50;
-        int priceIncrease = 30;
+        int startingPrice = 25;
+        int priceIncrease = 25;
 
         // formula for calculating linear price increase
         return startingPrice + (levelNum - 2) * priceIncrease;
@@ -486,14 +490,13 @@ public class Combat {
             try {
                 if (!(selectedItem instanceof HealthPot)) {
                     player.equipItem(selectedItem.getType(), selectedItem);
-                }
-                else if (selectedItem instanceof HealthPot potion) {
+                } else if (selectedItem instanceof HealthPot potion) {
                     player.heal(potion.getRegen());
 
                     inventory.removeItem(selectedItem);
 
                     IO.println("You used a " + potion.getName() + " and healed " + potion.getRegen() + " health!" +
-                " You now have " + player.getHealth() + " health.");
+                            " You now have " + player.getHealth() + " health.");
                 }
             } catch (IllegalArgumentException e) {
                 IO.println("You cannot equip this item!");
@@ -534,6 +537,9 @@ public class Combat {
 
     public static void purchaseLevel() {
         int currentLevel = player.getLevel();
+        int currentMaxHealth = player.getHealth();
+        int currentAttack = player.getAttack();
+        double statIncreaseModifier = 1.05; // percentage increase in stats: 5%
 
         if (currentLevel >= 20) {
             IO.println("Maximum level reached!");
@@ -542,12 +548,16 @@ public class Combat {
 
         int nextLevel = currentLevel + 1;
         int price = calculateLevelPrice(nextLevel);
+        int newMaxHealth = (int) Math.round(currentMaxHealth * statIncreaseModifier);
+        int newAttack = (int) Math.round(currentAttack * statIncreaseModifier);
 
         if (player.getSparks() >= price) {
             player.setSparks(player.getSparks() - price);
             player.setLevel(nextLevel);
 
             IO.println("You purchased level " + nextLevel + "!");
+            IO.println("Your health increased by 5% and is now " + newMaxHealth + "." +
+                    "\nYour attack increased by 5% and is now " + newAttack);
         } else {
             IO.println("Not enough sparks!");
         }
@@ -598,5 +608,42 @@ public class Combat {
                 IO.println("Invalid Input. Try again.");
             }
         }
+    }
+
+    public static void displayClassOptions() {
+        IO.println("Before you begin, it is recommended that you choose a class!\n");
+        IO.println("1: " + barbarian.toString());
+        IO.println("2: " + knight.toString());
+        IO.println("3: I don't want to choose a class. Now let me fight!");
+    }
+
+    public static void selectClass() {
+        displayClassOptions();
+        String userInput = IO.readln();
+
+        if (userInput.equals("1")) {
+            player.setPlayerClass(barbarian);
+            IO.println("You chose the " + player.getPlayerClass().getType() + " class.\n");
+            calculateClassStatMods();
+        } else if (userInput.equals("2")) {
+            player.setPlayerClass(knight);
+            IO.println("You chose the " + player.getPlayerClass().getType() + " class.\n");
+            calculateClassStatMods();
+        } else if (userInput.equals("3")) {
+            return;
+        }
+
+    }
+
+    public static void calculateClassStatMods() {
+        int newHealth = (int) Math.round(player.getHealth() * player.getPlayerClass().getHealthMod());
+        int newDefense = (int) Math.round(player.getDefense() * player.getPlayerClass().getDefenseMod());
+        int newAttack = (int) Math.round(player.getAttack() * player.getPlayerClass().getAttackMod());
+        int newStrength = (int) Math.round(player.getStrength() * player.getPlayerClass().getStrengthMod());
+
+        player.setMaxHealth(newHealth);
+        player.setDefense(newDefense);
+        player.setAttack(newAttack);
+        player.setStrength(newStrength);
     }
 }

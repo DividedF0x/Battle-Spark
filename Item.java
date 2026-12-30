@@ -37,6 +37,22 @@ public class Item {
         return level;
     }
 
+    public int getAttack() {
+        return 0;
+    }
+
+    public int getStrength() {
+        return 0;
+    }
+
+    public int getHealth() {
+        return 0;
+    }
+
+    public int getDefense() {
+        return 0;
+    }
+
     @Override
     public String toString() {
         return getName() + " | " + getDesc() + " | "
