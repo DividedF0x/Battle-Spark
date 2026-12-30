@@ -14,7 +14,7 @@ public class Combat {
 
     public static void main(String[] args) {
         boolean exit = false;
-        selectClass();
+        //selectClass();
         IO.println(
                 "As you step into the dungeon, you feel a sense of forboding wrapping around you. " +
                         "Will you manage to escape, or will you be lost to the cavernous labyrinth forever...");
