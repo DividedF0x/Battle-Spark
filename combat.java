@@ -3,9 +3,11 @@ import java.util.HashMap;
 import java.util.Random;
 import java.lang.Thread;
 
+// TODO: make sure class mods are affecting base stats, not current
+
 public class Combat {
     // base player stats
-    public static Player player = new Player(100, 100, 0, 10, 0, 1, 25);
+    public static Player player = new Player(100, 100, 0, 0, 0, 1, 25);
     public static Shop shop = new Shop();
     public static PlayerClass barbarian = new PlayerClass(0.9, 0.9, 1.1, 1.1, "barbarian",
             "A strength based class. You trade defense for extra power.\n-10% hp\n-10% def\n+10% att\n+10% str");
@@ -14,12 +16,14 @@ public class Combat {
 
     public static void main(String[] args) {
         boolean exit = false;
-        //selectClass();
+        IO.println("Before you begin, it is recommended that you choose a class!\n");
+        selectClass();
         IO.println(
                 "As you step into the dungeon, you feel a sense of forboding wrapping around you. " +
                         "Will you manage to escape, or will you be lost to the cavernous labyrinth forever...");
         IO.println("Welcome to Battle Spark, a simple CLI RPG. Please view the menu below for commands.");
         showMenu();
+
         while (!exit) {
             String userInput = IO.readln();
 
@@ -39,6 +43,10 @@ public class Combat {
                 }
                 if (player.getHealth() <= 0) {
                     exit = true;
+                } else if (player.getLevel() >= 20) {
+                    IO.println(
+                            "Congratulations! You have reached level 20 and have managed to escape from the dungeon.");
+                    exit = true;
                 } else {
                     showMenu();
                 }
@@ -51,7 +59,7 @@ public class Combat {
                     IO.println(
                             "1: Open inventory (equip gear and items)\n"
                                     + "2: View your stats (Equipped gear and stats)\n" +
-                                    "3: Return to main menu");
+                                    "3: Change class\n" + "4: Return to main menu");
 
                     userInput = IO.readln();
                     if (userInput.equals("1")) {
@@ -59,6 +67,8 @@ public class Combat {
                     } else if (userInput.equals("2")) {
                         displayEquipment();
                     } else if (userInput.equals("3")) {
+                        selectClass();
+                    } else if (userInput.equals("4")) {
                         inventoryExit = true;
                     } else {
                         IO.println("Invalid Input. Try again.");
@@ -74,6 +84,7 @@ public class Combat {
                 continue;
             }
         }
+
     }
 
     public static Enemy determineEnemyStats(int playerLevel) {
@@ -516,6 +527,11 @@ public class Combat {
                     "You currently have no items equipped. Head to your inventory to equip some!");
         }
         IO.println();
+        if (player.getPlayerClass() != null) {
+            IO.println(player.getPlayerClass().getType());
+        } else {
+            IO.println("You currently have no class selected.");
+        }
         IO.println("Health: " + player.getHealth());
         IO.println("Defense: " + player.getDefense());
         IO.println("Attack: " + player.getAttack());
@@ -537,8 +553,6 @@ public class Combat {
 
     public static void purchaseLevel() {
         int currentLevel = player.getLevel();
-        int currentMaxHealth = player.getHealth();
-        int currentAttack = player.getAttack();
         double statIncreaseModifier = 1.05; // percentage increase in stats: 5%
 
         if (currentLevel >= 20) {
@@ -548,16 +562,23 @@ public class Combat {
 
         int nextLevel = currentLevel + 1;
         int price = calculateLevelPrice(nextLevel);
-        int newMaxHealth = (int) Math.round(currentMaxHealth * statIncreaseModifier);
-        int newAttack = (int) Math.round(currentAttack * statIncreaseModifier);
+        
 
         if (player.getSparks() >= price) {
+            int newMaxHealth = (int) Math.round(player.getBaseMaxHealth() * statIncreaseModifier);
+            int newAttack = (int) Math.round(player.getBaseAttack() * statIncreaseModifier);
+
+            player.setBaseMaxHealth(newMaxHealth);
+            player.setBaseAttack(newAttack);
+
             player.setSparks(player.getSparks() - price);
             player.setLevel(nextLevel);
 
+            player.updateStats();
+
             IO.println("You purchased level " + nextLevel + "!");
-            IO.println("Your health increased by 5% and is now " + newMaxHealth + "." +
-                    "\nYour attack increased by 5% and is now " + newAttack);
+            IO.println("Your health increased by 5% and is now " + player.getMaxHealth() + "." +
+                    "\nYour attack increased by 5% and is now " + player.getAttack());
         } else {
             IO.println("Not enough sparks!");
         }
@@ -611,7 +632,6 @@ public class Combat {
     }
 
     public static void displayClassOptions() {
-        IO.println("Before you begin, it is recommended that you choose a class!\n");
         IO.println("1: " + barbarian.toString());
         IO.println("2: " + knight.toString());
         IO.println("3: I don't want to choose a class. Now let me fight!");
@@ -622,28 +642,33 @@ public class Combat {
         String userInput = IO.readln();
 
         if (userInput.equals("1")) {
-            player.setPlayerClass(barbarian);
+            player.changeClass(barbarian);
             IO.println("You chose the " + player.getPlayerClass().getType() + " class.\n");
-            calculateClassStatMods();
         } else if (userInput.equals("2")) {
-            player.setPlayerClass(knight);
+            player.changeClass(knight);
             IO.println("You chose the " + player.getPlayerClass().getType() + " class.\n");
-            calculateClassStatMods();
         } else if (userInput.equals("3")) {
             return;
         }
 
     }
 
-    public static void calculateClassStatMods() {
-        int newHealth = (int) Math.round(player.getHealth() * player.getPlayerClass().getHealthMod());
-        int newDefense = (int) Math.round(player.getDefense() * player.getPlayerClass().getDefenseMod());
-        int newAttack = (int) Math.round(player.getAttack() * player.getPlayerClass().getAttackMod());
-        int newStrength = (int) Math.round(player.getStrength() * player.getPlayerClass().getStrengthMod());
-
-        player.setMaxHealth(newHealth);
-        player.setDefense(newDefense);
-        player.setAttack(newAttack);
-        player.setStrength(newStrength);
-    }
+    /*
+     * public static void calculateClassStatMods() {
+     * int newHealth = (int) Math.round(player.getHealth() *
+     * player.getPlayerClass().getHealthMod());
+     * int newDefense = (int) Math.round(player.getDefense() *
+     * player.getPlayerClass().getDefenseMod());
+     * int newAttack = (int) Math.round(player.getAttack() *
+     * player.getPlayerClass().getAttackMod());
+     * int newStrength = (int) Math.round(player.getStrength() *
+     * player.getPlayerClass().getStrengthMod());
+     * 
+     * player.setMaxHealth(newHealth);
+     * player.setDefense(newDefense);
+     * player.setAttack(newAttack);
+     * player.setStrength(newStrength);
+     * 
+     * }
+     */
 }

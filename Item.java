@@ -5,6 +5,12 @@ public class Item {
     protected String type;
     protected int level;
 
+    // These would be if i wanted to add percentage modifiers to items instead of flat bonuses
+    /*protected double healthMod = 1.0;
+    protected double defenseMod = 1.0;
+    protected double attackMod = 1.0;
+    protected double strengthMod = 1.0;*/
+
     public Item() {
 
     }
@@ -53,6 +59,22 @@ public class Item {
         return 0;
     }
 
+    /*public double getHealthMod() {
+        return healthMod;
+    }
+
+    public double getDefenseMod() {
+        return defenseMod;
+    }
+
+    public double getAttackMod() {
+        return attackMod;
+    }
+
+    public double getStrengthMod() {
+        return strengthMod;
+    }
+*/
     @Override
     public String toString() {
         return getName() + " | " + getDesc() + " | "
