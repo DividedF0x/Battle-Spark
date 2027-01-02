@@ -1,7 +1,6 @@
 import java.util.HashMap;
 
 public class Player {
-    private int baseHealth;
     private int baseMaxHealth;
     private int baseDefense;
     private int baseAttack;
@@ -18,16 +17,21 @@ public class Player {
     private Inventory inventory = new Inventory();
     private PlayerClass playerClass;
 
-    public Player(int health, int maxHealth, int defense,
+    public Player(int health, int defense,
             int attack, int strength,
-            int level, int sparks) {
+            int level, int sparks, PlayerClass playerClass) {
+        this.baseMaxHealth = health;
+        this.baseDefense = defense;
+        this.baseAttack = attack;
+        this.baseStrength = strength;
+
         this.health = health;
-        this.maxHealth = maxHealth;
-        this.defense = defense;
-        this.attack = attack;
-        this.strength = strength;
+
         this.level = level;
         this.sparks = sparks;
+        this.playerClass = playerClass;
+
+        updateStats();
     }
 
     public int getHealth() {
@@ -52,10 +56,6 @@ public class Player {
 
     public int getBaseMaxHealth() {
         return baseMaxHealth;
-    }
-
-    public int getBaseHealth() {
-        return baseHealth;
     }
 
     public int getBaseDefense() {
@@ -110,12 +110,8 @@ public class Player {
         this.strength = strength;
     }
 
-    public void setBaseMaxHealth(int BaseMaxHealth) {
-        this.baseMaxHealth= maxHealth;
-    }
-
-    public void setBaseHealth(int baseHealth) {
-        this.baseHealth = baseHealth;
+    public void setBaseMaxHealth(int baseMaxHealth) {
+        this.baseMaxHealth = baseMaxHealth;
     }
 
     public void setBaseDefense(int baseDefense) {
@@ -152,37 +148,6 @@ public class Player {
 
     public void equipItem(String slot, Item item) {
         // Slots are: weapon, armour
-        /*
-         * if (!slot.equalsIgnoreCase("weapon") && !slot.equalsIgnoreCase("armour")) {
-         * throw new IllegalArgumentException("Invalid item slot: " + slot);
-         * }
-         * 
-         * slot = slot.toLowerCase();
-         * Item oldItem = equipment.get(slot);
-         * 
-         * if (oldItem != null) {
-         * attack -= oldItem.getAttack();
-         * strength -= oldItem.getStrength();
-         * health -= oldItem.getHealth();
-         * defense -= oldItem.getDefense();
-         * 
-         * inventory.addItem(oldItem);
-         * }
-         * 
-         * // equips item
-         * equipment.put(slot.toLowerCase(), item);
-         * 
-         * attack += item.getAttack();
-         * strength += item.getStrength();
-         * health += item.getHealth();
-         * defense += item.getDefense();
-         * 
-         * // removes item from inventory
-         * inventory.removeItem(item);
-         * 
-         * IO.println("Equipped " + item.getName() + "!");
-         */
-
         if (slot.equalsIgnoreCase("weapon") || slot.equalsIgnoreCase("armour")) {
             equipment.put(slot.toLowerCase(), item);
             updateStats();
@@ -222,13 +187,11 @@ public class Player {
         }
 
         if (playerClass == null) {
-            health = baseHealth;
             maxHealth = baseMaxHealth;
             defense = baseDefense;
             attack = baseAttack;
             strength = baseStrength;
         } else {
-            health = (int) ((baseHealth + healthBonus) * playerClass.getHealthMod());
             maxHealth = (int) ((baseMaxHealth + healthBonus) * playerClass.getHealthMod());
             defense = (int) ((baseDefense + defenseBonus) * playerClass.getDefenseMod());
             attack = (int) ((baseAttack + attackBonus) * playerClass.getAttackMod());
@@ -236,9 +199,9 @@ public class Player {
         }
         health = Math.min(health, maxHealth);
     }
-  
+
     public void increaseHealth(int amount) {
-        baseHealth += amount;
+        health += amount;
         updateStats();
     }
 
@@ -264,7 +227,6 @@ public class Player {
 
     public void changeClass(PlayerClass newClass) {
         if (playerClass != null) {
-            health = (int) (baseHealth / playerClass.getHealthMod());
             maxHealth = (int) (baseMaxHealth / playerClass.getHealthMod());
             defense = (int) (baseDefense / playerClass.getDefenseMod());
             attack = (int) (baseAttack / playerClass.getAttackMod());
